@@ -37,7 +37,8 @@ const httpsUrl = (u) => (/^https?:\/\//i.test(u || "") ? u.replace(/^http:/i, "h
 const og = A.og || {};
 const manualNews = D.news.map((n) => ({ id: "n" + hid(n.url || n.title), title: n.title, date: n.date, desc: n.summary, image: (og[n.url] && og[n.url].image) || "", source: n.source, curated: true }));
 const urls = new Set(manualNews.map((n, i) => D.news[i].url));
-const autoNews = ["zh", "ko", "en"].flatMap((l) => ((A.news && A.news[l]) || []).filter((n) => !urls.has(n.url)).map((n) => ({ id: "n" + hid(n.url), title: n.title, date: (n.date || "").slice(0, 10), iso: n.date, desc: n.desc, image: n.image || n.thumb || "", source: n.source })));
+const absB = (u) => (u && u.startsWith("/") ? "https://www.bing.com" + u : u);
+const autoNews = ["zh", "ko", "en"].flatMap((l) => ((A.news && A.news[l]) || []).filter((n) => !urls.has(n.url)).map((n) => ({ id: "n" + hid(n.url), title: n.title, date: (n.date || "").slice(0, 10), iso: n.date, desc: n.desc, image: absB(n.image) || absB(n.thumb) || "", source: n.source })));
 const news = [...manualNews, ...autoNews].sort(byNew);
 
 const it = (A.releases || []).map((a) => ({ ...a, used: false }));
@@ -72,6 +73,10 @@ const evs = D.schedule.map((e) => ({ ...e }));
 for (const r of releases) if (r.it && !D.schedule.some((e) => e.category === "release" && e.date === r.date)) evs.push({ key: "rel" + r.id, date: r.date, title: `發行 Release：${r.title}`, place: "", note: "", image: r.cover });
 for (const w of A.wins || []) evs.push({ key: "win" + w.show + w.date, date: w.date, title: `🏆 ${w.show} 1st —〈${w.song}〉`, place: "", note: "" });
 for (const e of (A.community && A.community.schedule) || []) evs.push({ ...e });
+for (const e of A.newsEvents || []) {
+  if (D.schedule.some((s) => s.date === e.date) || evs.some((x) => x.date === e.date && x.category === e.category)) continue;
+  evs.push({ key: "nev" + e.date + e.category, date: e.date, title: e.title, category: e.category, place: "", note: "", link: e.url });
+}
 const fanEvents = [...(D.fanEvents || []), ...((A.community && A.community.events) || [])].map((e) => ({ ...e, id: "f" + hid(e.date + e.title) }));
 for (const f of fanEvents) evs.push({ key: "fan" + f.id, date: f.date, title: "💛 " + f.title, place: f.place, note: f.note, image: f.image });
 const y = new Date().getFullYear();

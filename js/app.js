@@ -68,7 +68,9 @@
 
   window.__imgErr = (el) => {
     const fb = el.dataset.fb;
-    if (fb && el.src !== fb) { el.src = fb; return; }
+    // 只退回一次，避免同一張壞圖無限重試
+    if (fb && !el.dataset.tried && el.getAttribute("src") !== fb) { el.dataset.tried = "1"; el.src = fb; return; }
+    el.onerror = null;
     el.classList.add("img-broken");
     el.closest("[data-imgbox]")?.classList.add("no-img");
   };
@@ -153,13 +155,19 @@
     const og = A.og || {};
     const manual = D.news.map((n) => ({ id: "n" + hid(n.url || n.title), title: n.title, date: n.date, desc: n.summary, url: n.url, source: n.source, tags: n.tags || [], image: (og[n.url] && og[n.url].image) || "", lang: "zh", curated: true }));
     const urls = new Set(manual.map((n) => n.url));
-    const auto = Object.keys(NEWS_LANGS).flatMap((l) => ((A.news && A.news[l]) || []).filter((n) => !urls.has(n.url)).map((n) => ({ id: "n" + hid(n.url), title: n.title, date: (n.date || "").slice(0, 10), iso: n.date, desc: n.desc, url: n.url, source: n.source, tags: [], image: n.image || n.thumb || "", fb: n.thumb || "", lang: l })));
+    const abs = (u) => (u && u.startsWith("/") ? "https://www.bing.com" + u : safeUrl(u));
+    const auto = Object.keys(NEWS_LANGS).flatMap((l) => ((A.news && A.news[l]) || []).filter((n) => !urls.has(n.url)).map((n) => ({ id: "n" + hid(n.url), title: n.title, date: (n.date || "").slice(0, 10), iso: n.date, desc: n.desc, url: n.url, source: n.source, tags: [], image: abs(n.image) || abs(n.thumb) || "", fb: abs(n.thumb) || "", lang: l })));
     // 標題機器翻譯（自動更新時用 MyMemory 翻好存在 auto.json 的 tr）
     const tr = A.tr || {};
     for (const n of [...manual, ...auto]) n.tl = n.lang !== LANG && tr[n.title] && tr[n.title][LANG] ? tr[n.title][LANG] : "";
     return [...manual, ...auto].sort(byNew);
   }
   const ntitle = (n) => n.tl || n.title;
+  // 影片標題與社群動態的翻譯（拿掉 #hashtag 後查表；與 scripts/update.mjs 的 trKey 相同）
+  const trKey = (s) => (s || "").replace(/(\s*#[^\s#]+)+\s*$/u, "").replace(/#([^\s#]+)/g, "$1").replace(/\s+/g, " ").trim();
+  const trSrc = (s) => (/[가-힯]/.test(s) ? "ko" : /[぀-ヿ]/.test(s) ? "ja" : /[一-鿿]/.test(s) ? "zh" : "en");
+  const trOf = (s) => { const k = trKey(s); if (!k || trSrc(k) === LANG) return ""; const r = A.tr && A.tr[k] && A.tr[k][LANG]; return r && r !== k ? r : ""; };
+  const trLine = (s) => { const r = trOf(s); return r ? `<span class="tr-line" title="${esc(t("機器翻譯"))}">🌐 ${esc(r)}</span>` : ""; };
   const mtTag = (n) => (n.tl ? `<span class="tag gray" title="${esc(n.title)}">🌐 ${t("機器翻譯")}</span>` : "");
 
   function buildAlbums() {
@@ -256,6 +264,11 @@
     }
     for (const w of M.wins) ev.push({ key: "win" + w.show + w.date, date: w.date, time: "", title: t("🏆 {show} 一位〈{song}〉", { show: w.show, song: w.song }), category: "show", place: "", note: w.episode ? `EP.${w.episode}` : "", auto: true });
     for (const e of (A.community && A.community.schedule) || []) ev.push({ ...e, community: true });
+    // 從新聞偵測到的行程（同一天已有人工行程就不重複）
+    for (const e of A.newsEvents || []) {
+      if (D.schedule.some((s) => s.date === e.date) || ev.some((x) => x.date === e.date && x.category === e.category)) continue;
+      ev.push({ key: "nev" + e.date + e.category, date: e.date, time: "", title: e.title, category: e.category, place: "", note: t("從 {n} 則新聞自動偵測，日期與內容請以官方公告為準。", { n: e.refs }), link: e.url, detected: true });
+    }
     for (const f of M.fanEvents) ev.push({ key: "fan" + f.id, date: f.date, time: "", title: "💛 " + f.title, category: "fan", place: f.place, note: f.note, link: f.link, fe: f.id });
     return ev;
   }
@@ -317,7 +330,7 @@
   const duck = (cls = "duck-big") => `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true"><use href="#duck"/></svg>`;
   const q = (s) => encodeURIComponent(s);
   const catTag = (k) => { const c = CATS[k] || CATS.etc; return `<span class="tag" style="background:${c.color}22;color:${c.color}">${t(c.label)}</span>`; };
-  const autoBadge = (x) => (x.community ? `<span class="tag yellow" title="${esc(t("粉絲投稿，經審核後刊登"))}">${t("投稿")}</span>` : x.auto ? `<span class="tag gray" title="${esc(t("由自動更新程式整理"))}">${t("自動")}</span>` : "");
+  const autoBadge = (x) => (x.detected ? `<span class="tag gray" title="${esc(t("從新聞自動偵測，尚未經官方確認"))}">📰 ${t("新聞偵測")}</span>` : x.community ? `<span class="tag yellow" title="${esc(t("粉絲投稿，經審核後刊登"))}">${t("投稿")}</span>` : x.auto ? `<span class="tag gray" title="${esc(t("由自動更新程式整理"))}">${t("自動")}</span>` : "");
 
   function eventHtml(e) {
     const past = eventRange(e).end < new Date();
@@ -354,7 +367,7 @@
   };
   const videoCard = (v) => `<button class="card video-card clickable" data-open="v.${esc(v.id)}">
       <div class="vthumb${v.short ? " short" : ""}" data-imgbox>${img(ytThumb(v), v.title, { fb: ytFb(v) })}<span class="play">▶</span>${v.short ? `<span class="vbadge">Shorts</span>` : ""}</div>
-      <p class="vt">${esc(v.title)}</p><p class="note">${fmtDate(v.date)}${v.views ? ` · 👀 ${v.views.toLocaleString()}` : ""}</p>
+      <p class="vt">${esc(v.title)}</p>${trOf(v.title) ? `<p class="vtr">🌐 ${esc(trOf(v.title))}</p>` : ""}<p class="note">${fmtDate(v.date)}${v.views ? ` · 👀 ${v.views.toLocaleString()}` : ""}</p>
     </button>`;
   const langTag = (l) => (l && l !== "zh" ? `<span class="tag gray">${NEWS_LANGS[l]}</span>` : "");
   const newsItem = (n) => {
@@ -803,7 +816,7 @@
       <h2 class="section-title">${t("最新動態")}</h2>
       <div class="card">${feed.slice(0, 16).map((f) => `<${f.open ? "button" : "a"} class="feed-item clickable" ${f.open ? `data-open="${esc(f.open)}"` : `href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener"`}>
           ${snsIcon(f.platform)}
-          <div style="min-width:0;flex:1"><span class="note">${f.iso ? ago(f.iso) : fmtDate(f.date)}</span><p>${esc(f.text)}</p></div>
+          <div style="min-width:0;flex:1"><span class="note">${f.iso ? ago(f.iso) : fmtDate(f.date)}</span><p>${esc(f.text)}</p>${trLine(f.text)}</div>
           ${f.thumb ? `<div class="news-thumb" data-imgbox>${img(f.thumb, "", { fb: f.fb })}</div>` : ""}
         </${f.open ? "button" : "a"}>`).join("")}</div>
     </section>`;
@@ -1145,6 +1158,7 @@
       return { title: v.title, html: `
         <div class="video-wrap${v.short ? " short" : ""}"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
         <h2 class="detail-title">${esc(v.title)}</h2>
+        ${trLine(v.title)}
         <p class="note">${fmtDate(v.date)}${v.views ? ` · 👀 ${v.views.toLocaleString()}` : ""}</p>
         ${v.desc ? `<p class="detail-desc pre">${esc(v.desc)}</p>` : ""}
         <a class="btn ghost sm" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">${t("在 YouTube 觀看")} ↗</a>` };
@@ -1219,7 +1233,7 @@
      ========================================================= */
   // 導覽列：8 個入口；「YENA」「粉絲」底下各有分頁（原本的網址照樣能用）
   const TITLES = { home: "首頁", profile: "簡介", records: "成績", music: "作品", schedule: "行程", news: "消息", social: "社群", gallery: "相簿", goods: "周邊", events: "應援活動", guide: "應援指南", fans: "粉絲專區" };
-  const NAV = [["profile", "YENA", ["profile", "records"]], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans"]]];
+  const NAV = [["profile", "簡介"], ["records", "成績"], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans"]]];
   const groupOf = (r) => NAV.find((n) => (n[2] || [n[0]]).includes(r));
   const BOTTOM = [["home", "🏠", "首頁"], ["schedule", "📅", "行程"], ["news", "📰", "消息"], ["gallery", "📸", "相簿"]];
   const subTabs = (route) => {

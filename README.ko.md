@@ -162,6 +162,8 @@ Android / PC: 사이트 하단의 "📲 홈 화면에 추가". iPhone: Safari로
 | 시상식, 음악방송 1위 | 영문 위키백과 | 자동 |
 | CC 라이선스 사진 | Wikimedia Commons | 자동 |
 | 팬 제보 | `approved` 라벨이 붙은 GitHub Issues | 승인 후 자동 |
+| 기사 기반 스케줄 감지 | 수집한 기사에서 "미래 날짜 + 출연/컴백" 등을 찾아 "📰 기사 감지"(확인 전)로 표시 | 자동 |
+| 영상·SNS 제목 번역 | 같은 MyMemory API (해시태그 제외) | 자동 |
 
 - 자동 데이터는 `data/auto.json`에 저장되며, `.github/workflows/update.yml`이 4시간마다 `scripts/update.mjs`를 실행합니다. 공유 미리보기 페이지(`s/`)는 배포 때 `scripts/build-share.mjs`가 만듭니다.
 - **바로 업데이트**: GitHub → Actions → Auto update & deploy → Run workflow.

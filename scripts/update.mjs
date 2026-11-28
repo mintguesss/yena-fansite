@@ -28,7 +28,7 @@ const YT_CHANNEL = "UCkrDEGNM3mqZXHk2MfnOjMw";
 const WIKI_PAGE = "Choi_Ye-na";
 const COMMONS_CAT = "Category:Choi_Ye-na";
 const NEWS_FEEDS = {
-  ko: { q: "최예나", mkt: "ko-KR", match: /최예나|예나|YENA/i },
+  ko: { q: ["최예나", "최예나 출연", "최예나 라인업", "최예나 컴백"], mkt: "ko-KR", match: /최예나|예나|YENA/i },
   en: { q: ["Choi Yena", "YENA kpop", "Yena IZ*ONE"], mkt: "en-US", match: /yena|ye-na/i },
   zh: { q: "崔叡娜", mkt: "zh-TW", match: /崔叡娜|叡娜|YENA/i },
 };
@@ -230,7 +230,7 @@ async function newsFor(lang, prev) {
       desc: strip(tag(it, "description")).slice(0, 400),
       date: isoDate(tag(it, "pubDate")),
       source: strip(tag(it, "News:Source")),
-      thumb: https(tag(it, "News:Image")),
+      thumb: (() => { const u = tag(it, "News:Image"); return u.startsWith("/") ? "https://www.bing.com" + u : https(u); })(),
       lang,
     };
   }).filter((n) => n.url && n.title && f.match.test(n.title + " " + n.desc));
@@ -449,26 +449,74 @@ async function community() {
 /* 新聞標題翻譯：MyMemory 免費 API（免金鑰，每天約 5000 字元額度）
    只翻還沒翻過的標題，結果永久存在 auto.json 的 tr，額度用完就留到下次 */
 const TR_LANGS = { zh: "zh-TW", en: "en", ko: "ko" };
+const TR_SRC = { ...TR_LANGS, ja: "ja" };
 const TR_BUDGET = 4000; // 每次執行最多送出的字元數
+// 影片標題先拿掉 #hashtag 再翻（網站端用同樣規則查表）
+// 只拿掉結尾那串 hashtag；句子中間的 #人名 保留文字、去掉 #
+const trKey = (s) => s.replace(/(\s*#[^\s#]+)+\s*$/u, "").replace(/#([^\s#]+)/g, "$1").replace(/\s+/g, " ").trim();
+// 機器翻譯常把 예나 翻成「藝娜」等，統一成官方中文名
+const fixZh = (s) => s.replace(/崔(藝|艺|睿|禮|礼|叡)娜/g, "崔叡娜").replace(/(藝|艺|睿|禮|礼)娜/g, "叡娜");
+const detectLang = (s) => (/[가-힯]/.test(s) ? "ko" : /[぀-ヿ]/.test(s) ? "ja" : /[一-鿿]/.test(s) ? "zh" : "en");
 async function translateTitles(list, cache) {
   let used = 0, n = 0;
   for (const { text, from } of list) {
+    if (!text || text.length < 2 || !/[\p{L}]/u.test(text)) continue;
     const have = cache[text] || {};
     for (const to of Object.keys(TR_LANGS)) {
       if (to === from || have[to]) continue;
       if (used + text.length > TR_BUDGET) return { n, used, stopped: "budget" };
       try {
-        const j = await get(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${TR_LANGS[from]}|${TR_LANGS[to]}`, { type: "json", timeout: 15000 });
+        const j = await get(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${TR_SRC[from]}|${TR_LANGS[to]}`, { type: "json", timeout: 15000 });
         used += text.length;
         if (j.quotaFinished || +j.responseStatus === 429) return { n, used, stopped: "quota" };
         const out = decode(j.responseData?.translatedText || "").trim();
-        if (+j.responseStatus === 200 && out && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) { have[to] = out; n++; }
+        if (+j.responseStatus === 200 && out && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) { have[to] = to === "zh" ? fixZh(out) : out; n++; }
       } catch (e) { return { n, used, stopped: e.message }; }
       await sleep(300);
     }
     if (Object.keys(have).length) cache[text] = have;
   }
   return { n, used, stopped: "" };
+}
+
+/* 從新聞偵測行程：找「未來日期＋出演／發行等關鍵字」，標成待確認，附原文連結 */
+const EN_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const EVENT_WORDS = /출연|출격|참석|합류|라인업|개최|컴백|발매|공개|팬미팅|팬사인회|콘서트|투어|공연|무대|시상식|어워즈|페스티벌|축제|perform|lineup|line-up|attend|comeback|release|fan ?meeting|concert|tour|festival|awards|出演|出席|陣容|回歸|發行|演唱會|見面會|頒獎/i;
+const CAT_RULES = [
+  [/컴백|발매|comeback|release|回歸|發行/i, "release"],
+  [/어워즈|시상식|awards|MAMA|AAA|MMA|頒獎/i, "award"],
+  [/콘서트|투어|팬미팅|팬콘|concert|tour|fan ?meeting|演唱會|見面會/i, "concert"],
+  [/뮤직뱅크|인기가요|음악중심|엠카운트다운|쇼챔피언|더쇼|music bank|inkigayo|music core|countdown/i, "show"],
+  [/예능|라디오|radio|variety|綜藝/i, "variety"],
+  [/축제|페스티벌|festival|가요대전|가요대축제|가요대제전/i, "concert"],
+];
+function newsEvents(newsByLang) {
+  const found = new Map();
+  const now = Date.now();
+  for (const [lang, list] of Object.entries(newsByLang || {})) {
+    for (const n of list) {
+      const text = `${n.title} ${n.desc || ""}`;
+      if (!EVENT_WORDS.test(text)) continue;
+      const pub = new Date(n.date || now);
+      const dates = [];
+      for (const m of text.matchAll(/(?:(\d{4})년\s*)?(\d{1,2})월\s*(\d{1,2})일/g)) dates.push([m[1], +m[2], +m[3]]);
+      for (const m of text.matchAll(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日/g)) dates.push([m[1], +m[2], +m[3]]);
+      for (const m of text.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,\s*(\d{4}))?/gi)) dates.push([m[3], EN_MON[m[1].slice(0, 3).toLowerCase()], +m[2]]);
+      for (const [y0, mo, d] of dates) {
+        if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+        let y = +y0 || pub.getUTCFullYear();
+        let when = Date.UTC(y, mo - 1, d);
+        if (!y0 && when < pub - 20 * 86400000) { y++; when = Date.UTC(y, mo - 1, d); } // 年底文章講明年 1 月
+        if (when < now - 86400000 || when > now + 150 * 86400000) continue; // 只要未來 5 個月內
+        const date = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const category = (CAT_RULES.find(([re]) => re.test(text)) || [, "etc"])[1];
+        const key = date + category;
+        if (!found.has(key)) found.set(key, { date, category, title: n.title, url: n.url, source: n.source, lang, refs: 1 });
+        else found.get(key).refs++;
+      }
+    }
+  }
+  return [...found.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
 /* ---------------- 主流程 ---------------- */
@@ -509,20 +557,29 @@ async function main() {
   // 清掉 30 天前失敗的，下次重試
   for (const [u, v] of Object.entries(og)) if (v.failed && Date.now() - new Date(v.at) > 30 * 86400000) delete og[u];
   data.og = og;
-  for (const lang of Object.keys(data.news || {})) for (const n of data.news[lang]) { const o = og[n.url]; if (o?.image) n.image = o.image; if (o?.desc && o.desc.length > (n.desc || "").length) n.desc = o.desc; }
+  for (const lang of Object.keys(data.news || {})) for (const n of data.news[lang]) { if (n.thumb && n.thumb.startsWith("/")) n.thumb = "https://www.bing.com" + n.thumb; const o = og[n.url]; if (o?.image) n.image = o.image; if (o?.desc && o.desc.length > (n.desc || "").length) n.desc = o.desc; }
+
+  await run("newsEvents", async () => { data.newsEvents = newsEvents(data.news); log(`從新聞偵測到 ${data.newsEvents.length} 個可能的行程`); });
 
   // 標題翻譯（新的優先；人工精選消息是中文）
   data.tr = { ...(prev.tr || {}) };
+  for (const v of Object.values(data.tr)) if (v.zh) v.zh = fixZh(v.zh);
   await run("translate", async () => {
     const list = [
       ...(manual.news || []).map((n) => ({ text: n.title, from: "zh", date: n.date })),
       ...Object.entries(data.news || {}).flatMap(([lang, l]) => l.map((n) => ({ text: n.title, from: lang, date: n.date }))),
+      // 社群「最新動態」：官方影片標題與人工整理的動態
+      ...((data.youtube && data.youtube.videos) || []).slice(0, 40).map((v) => { const text = trKey(v.title); return { text, from: detectLang(text), date: v.date }; }),
+      ...(manual.feed || []).map((f) => ({ text: f.text, from: detectLang(f.text), date: f.date })),
     ].sort((a, b) => (a.date < b.date ? 1 : -1));
     const r = await translateTitles(list, data.tr);
     log(`翻譯 ${r.n} 個標題（${r.used} 字元）${r.stopped ? "，暫停：" + r.stopped : ""}`);
   });
   // 只保留目前還用得到的翻譯
-  const alive = new Set([...(manual.news || []).map((n) => n.title), ...Object.values(data.news || {}).flat().map((n) => n.title)]);
+  const alive = new Set([
+    ...(manual.news || []).map((n) => n.title), ...Object.values(data.news || {}).flat().map((n) => n.title),
+    ...((data.youtube && data.youtube.videos) || []).map((v) => trKey(v.title)), ...(manual.feed || []).map((f) => f.text),
+  ]);
   for (const k of Object.keys(data.tr)) if (!alive.has(k)) delete data.tr[k];
 
   const before = JSON.stringify({ ...prev, updatedAt: 0, errors: 0 });

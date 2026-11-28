@@ -725,3 +725,5 @@ body[data-special="bday"] .hero-badge, body[data-special="solo"] .hero-badge, bo
   .nav-menu a { font-size: .92rem; padding: 9px 14px; }
 }
 @media (max-width: 1080px) { .nav { gap: 2px; } .nav a { padding: 9px 16px; } .nav-menu a { padding: 7px 14px; } }
+.tr-line { display: block; margin: 2px 0 4px; font-size: .84rem; color: var(--accent-deep); font-weight: 600; }
+.video-card .vtr { margin: 0 2px 2px; font-size: .78rem; color: var(--accent-deep); font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

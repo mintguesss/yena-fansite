@@ -124,6 +124,7 @@ window.YENA_DATA = {
      category: release | show | award | variety | concert | goods | live | etc
      time: 韓國時間（可留空 = 全天）                            */
   schedule: [
+    { date: "2027-01-15", time: "", title: "D AWARDS 2027 in PARIS（Day 1）", category: "award", place: "法國 巴黎 Plenitude Arena（前 La Défense Arena）", note: "10/7 公布的第 2 波陣容確定出演 1/15 第一天；YENA 同時入圍獎項。", link: "https://www.newdaily.co.kr/site/data/html/2026/10/07/2026100700247.html" },
     { date: "2026-12-05", time: "", title: "AAA 2026 Asia Artist Awards（12/5–6）", category: "award", place: "台灣 高雄國家體育場", note: "YENA 確定出演，實際出演日以主辦公告為準。門票已全數售完。", link: "https://asiaartistawards.com/" },
     { date: "2026-11-21", time: "", title: "2026 MAMA AWARDS Chapter 2", category: "award", place: "日本 大阪 京瓷巨蛋", note: "以〈Catch Catch〉獲頒 Best Dance Performance Female Solo。" },
     { date: "2026-11-25", time: "23:59", title: "2027 SEASON'S GREETINGS 預購特典截止（Ktown4u）", category: "goods", place: "線上", link: "https://www.ktown4u.com/", note: "各通路特典期限不同，請以販售頁為準。" },
