@@ -1,159 +1,214 @@
-# 🐥 YENA FANS — 최예나 非官方粉絲站
+<div align="center">
 
-**👉 <https://mintguesss.github.io/yena-fansite/>**
+<img src="assets/icon-192.png" width="104" alt="YENA FANS">
 
-給 지구미 的 YENA 資訊站：行程、新聞、作品、照片、周邊、成績、應援活動都在這裡，**每 4 小時自動更新**，不用等站長手動整理。支援中文 / English / 한국어。
+# YENA FANS
 
-![首頁](docs/screenshots/home.jpg)
+**최예나 非官方粉絲站 · 每 4 小時自動更新**
 
----
+**繁體中文** ｜ [English](README.en.md) ｜ [한국어](README.ko.md)
 
-## 💛 你可以用它做什麼
+[![Visit site](https://img.shields.io/badge/%F0%9F%90%A5%20Visit%20site-ff4f9a?style=for-the-badge)](https://mintguesss.github.io/yena-fansite/)
 
-### 📅 追行程，不怕時差
-- 所有時間以韓國時間（KST）標示，**自動換算成你所在地區的時間**。
-- 點開行程有倒數計時、地圖、同期新聞，一鍵**加入 Google 日曆**或下載 `.ics` 匯入 Apple 日曆。
-- 新專輯發行、音樂節目一位會自動加進行程表。
+[![Auto update](https://github.com/mintguesss/yena-fansite/actions/workflows/update.yml/badge.svg)](https://github.com/mintguesss/yena-fansite/actions/workflows/update.yml)
+![License](https://img.shields.io/github/license/mintguesss/yena-fansite?color=ffd23f)
+![Languages](https://img.shields.io/badge/lang-%E4%B8%AD%E6%96%87%20%7C%20EN%20%7C%20%ED%95%9C%EA%B5%AD%EC%96%B4-c7a6ff)
 
-![行程詳細頁](docs/screenshots/schedule-detail.jpg)
+<img src="docs/screenshots/home.jpg" width="860" alt="首頁">
 
-### 🎵 聽歌、看作品
-- 每張專輯都有封面、完整曲目，大部分歌曲可以**直接試聽 30 秒**。
-- 一鍵前往 Apple Music、Spotify、Melon、YouTube。
-- 新歌發行當天會自動出現在網站上。
+</div>
 
-![作品詳細頁](docs/screenshots/music-detail.jpg)
+<br>
 
-### 📰 新聞一次看完（中 / 韓 / 英）
-- 自動收集韓文、英文、中文新聞，附配圖和媒體提供的摘要。
-- **外語新聞的標題會自動翻成你選的語言**（標示「機器翻譯」，點開可看原文標題），也有「翻譯原文」按鈕看整篇。
+## ✨ 網站有什麼
 
-<img src="docs/screenshots/news-mobile.jpg" width="300" alt="手機版消息">
+<table>
+<tr>
+<td width="33%" valign="top">
 
-### 📸 相簿：看、下載、分享
-- 畫報、頒獎典禮、日常 SNS、新聞照片、官方影片縮圖，依主題和月份整理。
-- 點開大圖可用方向鍵或手指滑動切換，**下載原圖**或**整本打包成 zip**。
-- 每張照片都有自己的連結，可以直接分享那一張。
+### 📅 行程
+韓國時間**自動換算當地時間**，倒數計時、地圖，一鍵加入 Google / Apple 日曆。
 
-![相簿大圖](docs/screenshots/gallery-lightbox.jpg)
+</td>
+<td width="33%" valign="top">
 
-### 🔗 分享到 LINE、Discord、X 有預覽
-在任何一則新聞、作品、行程、周邊或照片按「複製連結」或「分享」，貼到聊天室會顯示**那一則自己的標題和照片**，朋友點開會直接看到那則內容。
+### 🎵 作品
+專輯封面、完整曲目、**30 秒試聽**，直接連到 Apple Music、Spotify、Melon。
 
-### 🎂 特別的日子有特別的網站
-YENA 生日（9/29）、Solo 出道紀念日（1/17）、IZ*ONE 出道紀念日（10/29）和新歌發行當天，網站會換上專屬橫幅並撒彩帶；生日前一週還有倒數。
+</td>
+<td width="33%" valign="top">
 
-![生日主題](docs/screenshots/birthday.jpg)
+### 📰 消息
+自動收集中、韓、英文新聞，**外語標題自動翻譯**，附配圖與摘要。
 
-### 📱 手機也好用
-- 底部有常用分頁列，用拇指就點得到。
-- 可以**加到主畫面**當 App 用（頁尾的「加到主畫面」按鈕；iPhone 請用 Safari 的「分享 → 加入主畫面」）。
-- 支援深色模式，右上角 🌙 切換。
+</td>
+</tr>
+<tr>
+<td valign="top">
 
-<img src="docs/screenshots/home-mobile-dark.jpg" width="300" alt="手機深色模式">
+### 📸 相簿
+畫報、頒獎典禮、新聞照片，**下載原圖或整本打包 zip**，每張都能分享。
 
-### 🔍 其他
-- **全站搜尋**：右上角 🔍，或按 `/`、`Ctrl+K`，歌名、行程、新聞、照片都找得到。
-- **成績紀錄**：音樂節目一位、頒獎典禮得獎與入圍。
-- **粉絲專區**：YENA 知識王測驗、粉絲用語字典、「我成為 지구미 第幾天」計算、應援指南（打榜、投票、追星禮儀）。
+</td>
+<td valign="top">
 
----
+### 🏆 成績與周邊
+音樂節目一位、獲獎紀錄、專輯與年曆販售資訊和預購倒數。
+
+</td>
+<td valign="top">
+
+### 💛 粉絲專區
+應援活動投稿、應援指南、知識王測驗、粉絲用語字典。
+
+</td>
+</tr>
+</table>
+
+> 🔍 全站搜尋（按 `/`）　·　🌐 中文 / English / 한국어　·　🌙 深色模式　·　📱 可加到手機主畫面　·　🔗 分享到 LINE / Discord / X 有預覽　·　🎂 生日與紀念日特別主題
+
+<br>
+
+## 📸 看看畫面
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/music-detail.jpg" alt="作品詳細頁"><br><sub>🎵 作品：封面、曲目、試聽與相關影片</sub></td>
+<td width="50%"><img src="docs/screenshots/schedule-detail.jpg" alt="行程詳細頁"><br><sub>📅 行程：當地時間、倒數、地圖、加入日曆</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/gallery-lightbox.jpg" alt="相簿"><br><sub>📸 相簿：大圖檢視、下載、分享單張照片</sub></td>
+<td><img src="docs/screenshots/birthday.jpg" alt="生日主題"><br><sub>🎂 9/29 生日當天的特別主題</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/screenshots/home-mobile-dark.jpg" width="260" alt="手機深色模式"><br><sub>📱 手機版＋深色模式</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/news-mobile.jpg" width="260" alt="手機消息頁"><br><sub>🌐 韓文新聞標題自動翻成中文</sub></td>
+</tr>
+</table>
+
+<br>
 
 ## ✍️ 投稿應援活動、行程、周邊
 
-有生日咖啡廳、應援廣告，或是網站還沒有的行程？歡迎投稿！
+有生日咖啡廳、應援廣告，或網站還沒收錄的行程？歡迎投稿！
 
-1. 在網站的「粉絲 → 應援活動」、「行程」或「周邊」頁按 **✍️ 投稿**。
-2. 會打開 GitHub 的表單（需要免費的 GitHub 帳號），照著欄位填寫，記得附上官方公告或活動連結。
-3. 站長確認後，**幾分鐘內就會自動出現在網站上**，應援活動也會加進行程表。
+1. 在網站的 **粉絲 → 應援活動**、**行程** 或 **周邊** 頁按 **✍️ 投稿**。
+2. 填寫 GitHub 表單（需要免費的 GitHub 帳號），記得附上官方公告或活動連結。
+3. 站長確認後，**幾分鐘內就會自動刊登**，應援活動也會加進行程表。
 
-> 請不要填寫私人聯絡方式。發現資料有錯也可以用頁尾的「投稿 / 回報錯誤」告訴我們。
+> 請不要填寫私人聯絡方式。發現資料有誤，也可以用網站頁尾的「投稿 / 回報錯誤」告訴我們。
 
----
+<br>
 
 ## ❓ 常見問題
 
-**資料多久更新一次？**
-每 4 小時自動抓一次新聞、作品、影片、獎項與照片；頁尾會顯示最後更新時間。
+<details>
+<summary><b>資料多久更新一次？</b></summary>
+<br>
+每 4 小時自動抓取新聞、作品、影片、獎項與照片，網站頁尾會顯示最後更新時間。
+</details>
 
-**為什麼某些新聞的標題還是韓文 / 英文？**
-標題翻譯使用免費的翻譯服務，每天有額度限制，新新聞會在之後幾次更新陸續翻好。
+<details>
+<summary><b>為什麼有些新聞標題還是韓文或英文？</b></summary>
+<br>
+標題翻譯使用免費翻譯服務，每天有額度限制，新新聞會在之後幾次更新陸續翻好。點開新聞也可以用「翻譯原文」看整篇。
+</details>
 
-**照片的版權呢？**
-照片版權屬原著作權人（所屬公司、媒體、攝影師）。本站只以連結方式顯示並標註來源，不另外儲存；下載的照片請僅供個人收藏、不要商用。若有疑慮請回報，會立即移除。
+<details>
+<summary><b>照片可以下載嗎？版權呢？</b></summary>
+<br>
+可以在相簿下載原圖或整本 zip，但請僅供個人收藏、不要商用。照片版權屬原著作權人（所屬公司、媒體、攝影師），本站只以連結方式顯示並標註來源；若有疑慮請回報，會立即移除。部分媒體不允許直接下載，這時會在新分頁開啟原圖，長按或右鍵即可另存。
+</details>
 
-**有些照片按下載卻是開新分頁？**
-部分媒體不允許其他網站直接下載圖片，這時會在新分頁開啟原圖，長按或右鍵就能另存。
+<details>
+<summary><b>怎麼加到手機主畫面？</b></summary>
+<br>
+Android / 電腦：網站頁尾的「📲 加到主畫面」。iPhone：用 Safari 開啟，點「分享 → 加入主畫面」。
+</details>
 
-**這是官方網站嗎？**
+<details>
+<summary><b>這是官方網站嗎？</b></summary>
+<br>
 不是。這是粉絲自製的非官方網站，與 YENA 本人及所屬公司無關，所有資訊以官方公告為準。
+</details>
 
-**我也想幫自己喜歡的偶像做一個，可以拿去改嗎？**
-可以！程式碼以 [MIT 授權](LICENSE) 開放，歡迎複製修改，保留授權聲明即可。照片、新聞等內容版權屬原著作權人，不在授權範圍內（詳見 [NOTICE](NOTICE)）。
+<details>
+<summary><b>我也想幫自己喜歡的偶像做一個，可以拿去改嗎？</b></summary>
+<br>
+可以！程式碼以 <a href="LICENSE">MIT 授權</a> 開放，保留授權聲明即可。照片、新聞等內容版權屬原著作權人，不在授權範圍內（詳見 <a href="NOTICE">NOTICE</a>）。
+</details>
 
----
+<br>
 
 ## 🛠️ 站長維護說明
 
 <details>
-<summary>展開</summary>
+<summary><b>展開</b></summary>
+
+<br>
 
 純 HTML / CSS / JavaScript，不需要安裝套件或打包。
 
-### 資料分兩種
+### 資料來源
 
-| 來源 | 檔案 | 怎麼更新 |
+| 類型 | 檔案 / 來源 | 更新方式 |
 | --- | --- | --- |
 | 人工整理 | `js/data.js` | 手動編輯 |
-| 自動抓取 | `data/auto.json` | GitHub Actions 每 4 小時更新 |
+| 新聞、配圖、摘要 | Bing News RSS ＋ 原文 og 標籤 | 自動 |
+| 新聞標題翻譯 | MyMemory 免費翻譯 API（每次最多約 4000 字元，翻過的會保存） | 自動 |
+| 作品封面、曲目、試聽 | iTunes API | 自動 |
+| 官方影片、訂閱數 | YouTube RSS | 自動 |
+| 頒獎典禮、音樂節目一位 | 英文維基百科 | 自動 |
+| CC 授權照片 | Wikimedia Commons | 自動 |
+| 粉絲投稿 | 標上 `approved` 的 GitHub Issues | 審核後自動 |
 
-| 自動項目 | 來源 |
-| --- | --- |
-| 韓 / 英 / 中文新聞、配圖、摘要 | Bing News RSS ＋ 原文 og 標籤 |
-| 新聞標題翻譯 | MyMemory 免費翻譯 API（每次執行最多約 4000 字元，翻過的會保存） |
-| 作品封面、曲目、試聽 | iTunes API |
-| 官方影片、訂閱數 | YouTube RSS |
-| 頒獎典禮、音樂節目一位 | 英文維基百科 |
-| CC 授權照片 | Wikimedia Commons |
-| 粉絲投稿 | 標上 `approved` 標籤的 GitHub Issues |
+自動資料存在 `data/auto.json`，由 `.github/workflows/update.yml` 每 4 小時執行 `scripts/update.mjs` 更新；部署時再用 `scripts/build-share.mjs` 產生分享預覽頁 `s/`（不進 git）。
 
-- 腳本：`scripts/update.mjs`（抓資料）、`scripts/build-share.mjs`（產生分享預覽頁 `s/`，不進 git）；排程：`.github/workflows/update.yml`。
-- 立即更新：GitHub 的 **Actions → Auto update & deploy → Run workflow**。本機手動跑：`node scripts/update.mjs`（Node 20 以上）。
-- 審核投稿：在 Issues 幫投稿加上 **`approved`** 標籤即刊登；拿掉標籤或關閉 issue 即撤下。
-- **repo 必須維持公開**，GitHub 免費方案的私人 repo 不能使用 Pages。
+### 常用操作
 
-### 本機預覽
-
-```powershell
-python -m http.server 5520 --directory C:\Project\yena-fansite
-```
-
-打開 <http://localhost:5520>。網址參數：`?today=2026-09-29` 預覽特別日、`?theme=dark` 強制深色模式。
-
-### 手動更新內容（`js/data.js`）
-
-- 行程 → `schedule`：
-  ```js
-  { date: "2026-12-05", time: "18:00", title: "MAMA AWARDS 出演", category: "award", place: "香港", note: "", link: "" },
+- **立即更新**：GitHub → Actions → Auto update & deploy → Run workflow。
+- **審核投稿**：在 Issues 幫投稿加上 `approved` 標籤即刊登；拿掉標籤或關閉 issue 即撤下。
+- **本機預覽**：
+  ```powershell
+  python -m http.server 5520 --directory C:\Project\yena-fansite
   ```
-  `time` 寫韓國時間（留空表示全天）；`category`：`release` `show` `award` `variety` `concert` `goods` `live` `etc`。
-- 精選消息 → `news` 最上面加一筆（配圖自動抓）。
-- 作品 → `releases`（封面、曲目會自動從 iTunes 對上）。
-- 周邊 → `goods`，`status`：`preorder` `onsale` `upcoming` `soldout` `ended`；沒有圖時加 `keywords` 自動找配圖。
-- 成績 → `records`；應援活動 → `fanEvents`。
-- 相簿 → kpopping 圖片網址加進 `gallery` 的 `images`；`heroPhotos` 決定首頁三張拍立得。
-- 多語言：介面文字 `js/i18n.js`；長篇內容（指南、測驗、字典）`js/content.js`；簡介英韓版 `profile.i18n`。
-- 記得更新 `meta.updated`。改了 `css/` 或 `js/` 後，把 `index.html` 裡 `?v=` 的數字加 1。
+  打開 <http://localhost:5520>。網址參數：`?today=2026-09-29` 預覽特別日、`?theme=dark` 深色模式。
+- **發布修改**：改了 `css/` 或 `js/` 後，把 `index.html` 裡 `?v=` 的數字加 1，再推上 GitHub：
+  ```powershell
+  git add -A; git commit -m "update"; git push
+  ```
+- ⚠️ **repo 必須維持公開**，GitHub 免費方案的私人 repo 不能使用 Pages。
 
-```powershell
-git add -A; git commit -m "update"; git push
-```
+### 手動編輯 `js/data.js`
 
-### 資料可信度與版權
+| 區塊 | 用途 |
+| --- | --- |
+| `schedule` | 行程。`time` 寫韓國時間（留空 = 全天）；`category`：`release` `show` `award` `variety` `concert` `goods` `live` `etc` |
+| `news` | 精選消息（配圖自動抓） |
+| `releases` | 作品（封面、曲目會自動從 iTunes 對上） |
+| `goods` | 周邊；`status`：`preorder` `onsale` `upcoming` `soldout` `ended`；沒有圖時加 `keywords` 自動找配圖 |
+| `records` / `fanEvents` | 排行榜紀錄 / 應援活動 |
+| `gallery` / `heroPhotos` | 相簿（kpopping 圖片網址）/ 首頁三張拍立得 |
+| `profile.i18n` | 簡介的英韓版 |
 
-- `verified: false` 的項目顯示「待確認」：X 與 YouTube（皆為 @YENA_OFFICIAL）已確認；Instagram、應援色只有粉絲站來源；TikTok、微博、Bilibili 連結導向平台搜尋頁。
+介面文字翻譯在 `js/i18n.js`，長篇內容（指南、測驗、字典）在 `js/content.js`。記得更新 `meta.updated`。
+
+### 備註
+
+- `verified: false` 的項目顯示「待確認」：X 與 YouTube（@YENA_OFFICIAL）已確認；Instagram、應援色只有粉絲站來源；TikTok、微博、Bilibili 連結導向平台搜尋頁。
 - 自動新聞只顯示標題、媒體提供的摘要與配圖並連回原文，不轉載全文。
-- kpopping 有機器人驗證，所以不會自動抓取，只能手動加入。小鴨插圖為原創。
+- kpopping 有機器人驗證，不會自動抓取，只能手動加入。
 - 自動更新的 commit 使用 repo 擁有者的 noreply 信箱，Contributors 不會多出 bot 帳號。
 
 </details>
+
+<br>
+
+## 📄 授權
+
+程式碼以 [MIT](LICENSE) 授權；照片、新聞、專輯封面等第三方內容版權屬原著作權人，見 [NOTICE](NOTICE)。小鴨插圖為原創。
+
+<div align="center"><br><sub>Made with 💛 by 지구미, for 지구미 🐥</sub></div>

@@ -1239,7 +1239,11 @@
     app.innerHTML = subTabs(route) + pages[route]();
     document.title = route === "home" ? `${D.meta.siteName} | ${t("YENA 非官方粉絲站")}` : `${t(TITLES[route])} | ${D.meta.siteName}`;
     const g = groupOf(route);
-    $$(".nav a").forEach((a) => a.classList.toggle("active", !!g && a.getAttribute("href") === "#" + g[0]));
+    $$(".nav a").forEach((a) => {
+      const h = a.getAttribute("href").slice(1);
+      a.classList.toggle("active", a.classList.contains("nav-sub") ? h === route : !!g && h === g[0]);
+    });
+    $$(".nav-group").forEach((x) => x.classList.remove("open"));
     $$(".bottom-bar [data-bb]").forEach((a) => a.classList.toggle("active", a.dataset.bb === route || (a.dataset.bb === "more" && !BOTTOM.some((b) => b[0] === route))));
     $("#nav").classList.remove("open");
     if (!keepScroll && (changed || !d)) window.scrollTo({ top: 0, behavior: "instant" });
@@ -1351,7 +1355,9 @@
   /* ---------------- 外框 ---------------- */
   function renderShell() {
     document.documentElement.lang = { zh: "zh-Hant-TW", en: "en", ko: "ko" }[LANG];
-    $("#nav").innerHTML = `<a href="#home" class="nav-home">${t("首頁")}</a>` + NAV.map(([k, v, sub]) => `<a href="#${k}">${t(v)}${sub ? `<small>${sub.map((r) => t(TITLES[r])).join(" · ")}</small>` : ""}</a>`).join("");
+    $("#nav").innerHTML = `<a href="#home" class="nav-home">${t("首頁")}</a>` + NAV.map(([k, v, sub]) => sub
+      ? `<div class="nav-group"><a href="#${k}" class="nav-top" aria-haspopup="true">${t(v)}<i class="caret" aria-hidden="true">▾</i></a><div class="nav-menu">${sub.map((r) => `<a href="#${r}" class="nav-sub">${t(TITLES[r])}</a>`).join("")}</div></div>`
+      : `<a href="#${k}">${t(v)}</a>`).join("");
     $("#bottomBar").innerHTML = BOTTOM.map(([k, ic, lb]) => `<a href="#${k}" data-bb="${k}"><span>${ic}</span>${t(lb)}</a>`).join("") + `<button data-bb="more" id="moreBtn"><span>☰</span>${t("更多")}</button>`;
     const latest = Object.keys(NEWS_LANGS).flatMap((l) => ((A.news && A.news[l]) || []).slice(0, 2).map((n) => ({ ...n, lang: l }))).filter((n) => n.lang === LANG || (LANG === "zh" && n.lang === "zh")).slice(0, 2);
     const items = [...latest.map((n) => `📰 ${n.title}`), ...D.ticker].map((x) => `<span>${esc(x)}</span>`).join("");
