@@ -446,6 +446,31 @@ async function community() {
   return out;
 }
 
+/* 新聞標題翻譯：MyMemory 免費 API（免金鑰，每天約 5000 字元額度）
+   只翻還沒翻過的標題，結果永久存在 auto.json 的 tr，額度用完就留到下次 */
+const TR_LANGS = { zh: "zh-TW", en: "en", ko: "ko" };
+const TR_BUDGET = 4000; // 每次執行最多送出的字元數
+async function translateTitles(list, cache) {
+  let used = 0, n = 0;
+  for (const { text, from } of list) {
+    const have = cache[text] || {};
+    for (const to of Object.keys(TR_LANGS)) {
+      if (to === from || have[to]) continue;
+      if (used + text.length > TR_BUDGET) return { n, used, stopped: "budget" };
+      try {
+        const j = await get(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${TR_LANGS[from]}|${TR_LANGS[to]}`, { type: "json", timeout: 15000 });
+        used += text.length;
+        if (j.quotaFinished || +j.responseStatus === 429) return { n, used, stopped: "quota" };
+        const out = decode(j.responseData?.translatedText || "").trim();
+        if (+j.responseStatus === 200 && out && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) { have[to] = out; n++; }
+      } catch (e) { return { n, used, stopped: e.message }; }
+      await sleep(300);
+    }
+    if (Object.keys(have).length) cache[text] = have;
+  }
+  return { n, used, stopped: "" };
+}
+
 /* ---------------- 主流程 ---------------- */
 async function main() {
   const prev = await readJson(OUT, {});
@@ -485,6 +510,20 @@ async function main() {
   for (const [u, v] of Object.entries(og)) if (v.failed && Date.now() - new Date(v.at) > 30 * 86400000) delete og[u];
   data.og = og;
   for (const lang of Object.keys(data.news || {})) for (const n of data.news[lang]) { const o = og[n.url]; if (o?.image) n.image = o.image; if (o?.desc && o.desc.length > (n.desc || "").length) n.desc = o.desc; }
+
+  // 標題翻譯（新的優先；人工精選消息是中文）
+  data.tr = { ...(prev.tr || {}) };
+  await run("translate", async () => {
+    const list = [
+      ...(manual.news || []).map((n) => ({ text: n.title, from: "zh", date: n.date })),
+      ...Object.entries(data.news || {}).flatMap(([lang, l]) => l.map((n) => ({ text: n.title, from: lang, date: n.date }))),
+    ].sort((a, b) => (a.date < b.date ? 1 : -1));
+    const r = await translateTitles(list, data.tr);
+    log(`翻譯 ${r.n} 個標題（${r.used} 字元）${r.stopped ? "，暫停：" + r.stopped : ""}`);
+  });
+  // 只保留目前還用得到的翻譯
+  const alive = new Set([...(manual.news || []).map((n) => n.title), ...Object.values(data.news || {}).flat().map((n) => n.title)]);
+  for (const k of Object.keys(data.tr)) if (!alive.has(k)) delete data.tr[k];
 
   const before = JSON.stringify({ ...prev, updatedAt: 0, errors: 0 });
   data.updatedAt = new Date().toISOString();

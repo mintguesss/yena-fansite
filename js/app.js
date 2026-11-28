@@ -154,8 +154,13 @@
     const manual = D.news.map((n) => ({ id: "n" + hid(n.url || n.title), title: n.title, date: n.date, desc: n.summary, url: n.url, source: n.source, tags: n.tags || [], image: (og[n.url] && og[n.url].image) || "", lang: "zh", curated: true }));
     const urls = new Set(manual.map((n) => n.url));
     const auto = Object.keys(NEWS_LANGS).flatMap((l) => ((A.news && A.news[l]) || []).filter((n) => !urls.has(n.url)).map((n) => ({ id: "n" + hid(n.url), title: n.title, date: (n.date || "").slice(0, 10), iso: n.date, desc: n.desc, url: n.url, source: n.source, tags: [], image: n.image || n.thumb || "", fb: n.thumb || "", lang: l })));
+    // 標題機器翻譯（自動更新時用 MyMemory 翻好存在 auto.json 的 tr）
+    const tr = A.tr || {};
+    for (const n of [...manual, ...auto]) n.tl = n.lang !== LANG && tr[n.title] && tr[n.title][LANG] ? tr[n.title][LANG] : "";
     return [...manual, ...auto].sort(byNew);
   }
+  const ntitle = (n) => n.tl || n.title;
+  const mtTag = (n) => (n.tl ? `<span class="tag gray" title="${esc(n.title)}">🌐 ${t("機器翻譯")}</span>` : "");
 
   function buildAlbums() {
     const al = D.gallery.map((g) => ({ ...g, id: "a" + hid(g.url || g.title), images: g.images.map((u) => ({ u, th: kpThumb(u), link: g.url, src: g.credit, cors: true })) }));
@@ -357,16 +362,16 @@
     return `<div class="news-item clickable" data-open="n.${n.id}" tabindex="0" role="button">
       <div class="news-date"><b>${d}</b><span>${y}.${m}</span></div>
       <div class="news-body">
-        <h4>${esc(n.title)}</h4>
+        <h4>${esc(ntitle(n))}</h4>
         ${n.desc ? `<p class="clamp2">${esc(n.desc)}</p>` : ""}
-        <div class="news-meta">${n.curated ? `<span class="tag pink">${t("精選")}</span>` : ""}${langTag(n.lang)}${n.tags.map((x) => `<span class="tag">#${esc(t(x))}</span>`).join("")}<span>${esc(n.source)}</span>${n.iso ? `<span>· ${ago(n.iso)}</span>` : ""}</div>
+        <div class="news-meta">${n.curated ? `<span class="tag pink">${t("精選")}</span>` : ""}${langTag(n.lang)}${mtTag(n)}${n.tags.map((x) => `<span class="tag">#${esc(t(x))}</span>`).join("")}<span>${esc(n.source)}</span>${n.iso ? `<span>· ${ago(n.iso)}</span>` : ""}</div>
       </div>
       ${n.image ? `<div class="news-thumb" data-imgbox>${img(n.image, "", { fb: n.fb })}</div>` : ""}
     </div>`;
   };
   const newsCard = (n) => `<article class="card news-card clickable" data-open="n.${n.id}" tabindex="0" role="button">
       <div class="nc-img" data-imgbox>${n.image ? img(n.image, "", { fb: n.fb }) : ""}<span class="nc-src">${esc(n.source)}</span></div>
-      <div class="nc-body"><div class="news-meta">${n.curated ? `<span class="tag pink">${t("精選")}</span>` : ""}${langTag(n.lang)}<span>${n.iso ? ago(n.iso) : fmtDate(n.date)}</span></div><h4 class="clamp3">${esc(n.title)}</h4></div>
+      <div class="nc-body"><div class="news-meta">${n.curated ? `<span class="tag pink">${t("精選")}</span>` : ""}${langTag(n.lang)}<span>${n.iso ? ago(n.iso) : fmtDate(n.date)}</span></div><h4 class="clamp3">${esc(ntitle(n))}</h4></div>
     </article>`;
   function snsCard(s) {
     return `<a class="card sns-card" href="${esc(s.url)}" target="_blank" rel="noopener">
@@ -671,7 +676,7 @@
   const newsState = { lang: "all", kw: "", n: 30 };
   const newsFilter = () => {
     const kw = newsState.kw.trim().toLowerCase();
-    return M.news.filter((n) => (newsState.lang === "all" || (newsState.lang === "curated" ? n.curated : n.lang === newsState.lang)) && (!kw || (n.title + " " + n.desc + " " + n.source).toLowerCase().includes(kw)));
+    return M.news.filter((n) => (newsState.lang === "all" || (newsState.lang === "curated" ? n.curated : n.lang === newsState.lang)) && (!kw || (n.title + " " + n.tl + " " + n.desc + " " + n.source).toLowerCase().includes(kw)));
   };
   const newsListHtml = () => { const l = newsFilter(); return (l.slice(0, newsState.n).map(newsItem).join("") || `<div class="empty">${t("找不到符合的消息")}</div>`) + (l.length > newsState.n ? `<div style="text-align:center;margin-top:14px"><button class="btn ghost" data-news-more>${t("載入更多")}（${l.length - newsState.n}）</button></div>` : ""); };
   pages.news = () => `<section class="page container">
@@ -1017,7 +1022,7 @@
       <a class="btn ghost sm" href="https://www.facebook.com/sharer/sharer.php?u=${q(detailHref(d))}" target="_blank" rel="noopener">Facebook</a>
     </div>`;
   const heroImg = (u, alt, fb, cls = "") => (u ? `<div class="detail-img ${cls}" data-imgbox>${img(u, alt, { fb, lazy: false })}</div>` : "");
-  const relatedNews = (list, title = t("相關新聞")) => (list.length ? `<h3 class="detail-h">${title}</h3><div class="mini-list">${list.map((n) => `<button class="mini-item" data-open="n.${n.id}">${n.image ? `<span class="mi-img" data-imgbox>${img(n.image, "", { fb: n.fb })}</span>` : ""}<span><b>${esc(n.title)}</b><small>${esc(n.source)} · ${fmtDate(n.date)}</small></span></button>`).join("")}</div>` : "");
+  const relatedNews = (list, title = t("相關新聞")) => (list.length ? `<h3 class="detail-h">${title}</h3><div class="mini-list">${list.map((n) => `<button class="mini-item" data-open="n.${n.id}">${n.image ? `<span class="mi-img" data-imgbox>${img(n.image, "", { fb: n.fb })}</span>` : ""}<span><b>${esc(ntitle(n))}</b><small>${esc(n.source)} · ${fmtDate(n.date)}</small></span></button>`).join("")}</div>` : "");
   const newsMatching = (re, except, n = 4) => M.news.filter((x) => x.id !== except && re.test(x.title + " " + x.desc)).slice(0, n);
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const keyRe = (...words) => { const w = words.flatMap((s) => (s || "").replace(/\(.*?\)|〈|〉|《|》/g, " ").split(/[\/·,]/)).map((s) => s.trim()).filter((s) => s.length >= 3 && !/^(yena|최예나|崔叡娜|feat\.?)$/i.test(s)); return w.length ? new RegExp(w.map(reEsc).join("|"), "i") : null; };
@@ -1030,10 +1035,11 @@
       if (!n) return null;
       const re = keyRe(...n.title.split(/[\s,，、…·'"‘’“”]+/).filter((w) => w.length >= 4).slice(0, 4));
       const rel = re ? newsMatching(re, n.id) : [];
-      return { title: n.title, html: `
+      return { title: ntitle(n), html: `
         ${heroImg(n.image, n.title, n.fb)}
         <div class="news-meta" style="margin-bottom:6px">${n.curated ? `<span class="tag pink">${t("精選")}</span>` : ""}${langTag(n.lang)}${n.tags.map((x) => `<span class="tag">#${esc(t(x))}</span>`).join("")}<span>${esc(n.source)} · ${fmtDate(n.date)}${n.iso ? ` (${ago(n.iso)})` : ""}</span></div>
-        <h2 class="detail-title">${esc(n.title)}</h2>
+        <h2 class="detail-title">${esc(ntitle(n))}</h2>
+        ${n.tl ? `<p class="orig-title">${mtTag(n)} ${t("原文標題")}：${esc(n.title)}</p>` : ""}
         ${n.desc ? `<p class="detail-desc">${esc(n.desc)}</p>` : ""}
         ${safeUrl(n.url) ? `<a class="btn" href="${esc(n.url)}" target="_blank" rel="noopener">📰 ${t("閱讀原文")} ↗</a>` : ""}
         ${n.lang !== LANG && safeUrl(n.url) ? ` <a class="btn ghost" href="https://translate.google.com/translate?sl=auto&tl=${{ zh: "zh-TW", en: "en", ko: "ko" }[LANG]}&u=${q(n.url)}" target="_blank" rel="noopener">🌐 ${t("翻譯原文")}</a>` : ""}
@@ -1182,10 +1188,10 @@
     const y = new Date().getFullYear();
     const g = [];
     const add = (title, items) => items.length && g.push({ title, items: items.slice(0, 6), more: items.length - 6 });
-    add(t("頁面"), NAV.filter(([key, v]) => hit(t(v), key)).map(([key, v]) => ({ href: "#" + key, t: t(v), s: "" })));
+    add(t("頁面"), Object.entries(TITLES).filter(([key, v]) => hit(t(v), key)).map(([key, v]) => ({ href: "#" + key, t: t(v), s: "" })));
     add(t("作品"), M.releases.filter((r) => hit(r.title, r.titleTrack, r.note, ...r.tracks.map((x) => x.name))).map((r) => ({ d: "r." + r.id, route: "music", t: r.title, s: `${fmtDate(r.date)} · ${t(TYPES[r.type] || "")}`, img: r.cover })));
     add(t("行程"), allEvents([y - 2, ...yearsAround(y)]).filter((e) => e.category !== "anniv" && hit(e.title, e.place, e.note)).reverse().map((e) => ({ d: "e." + e.id, route: "schedule", t: e.title, s: fmtDate(e.date) })));
-    add(t("消息"), M.news.filter((n) => hit(n.title, n.desc, n.source)).map((n) => ({ d: "n." + n.id, route: "news", t: n.title, s: `${n.source} · ${fmtDate(n.date)}`, img: n.image })));
+    add(t("消息"), M.news.filter((n) => hit(n.title, n.tl, n.desc, n.source)).map((n) => ({ d: "n." + n.id, route: "news", t: ntitle(n), s: `${n.source} · ${fmtDate(n.date)}`, img: n.image })));
     add(t("周邊"), M.goods.filter((x) => hit(x.name, x.note, x.type)).map((x) => ({ d: "g." + x.id, route: "goods", t: x.name, s: t((GOODS_STATUS[x.status] || {}).label || ""), img: x.img })));
     add(t("相簿"), M.albums.filter((a) => hit(a.title, a.credit) || a.images.some((p) => hit(p.cap))).map((a) => { const i = Math.max(0, a.images.findIndex((p) => hit(p.cap))); return { d: `p.${a.id}.${i}`, route: "gallery", t: a.title, s: `${fmtDate(a.date)} · ${a.images.length}`, img: a.images[i].th }; }));
     add(t("影片"), M.videos.filter((v) => hit(v.title, v.desc)).map((v) => ({ d: "v." + v.id, route: "social", t: v.title, s: fmtDate(v.date), img: ytThumb(v) })));
@@ -1211,7 +1217,16 @@
   /* =========================================================
      路由與事件
      ========================================================= */
-  const NAV = [["home", "首頁"], ["profile", "簡介"], ["music", "作品"], ["schedule", "行程"], ["gallery", "相簿"], ["news", "消息"], ["goods", "周邊"], ["records", "成績"], ["events", "應援活動"], ["social", "社群"], ["guide", "應援指南"], ["fans", "粉絲專區"]];
+  // 導覽列：8 個入口；「YENA」「粉絲」底下各有分頁（原本的網址照樣能用）
+  const TITLES = { home: "首頁", profile: "簡介", records: "成績", music: "作品", schedule: "行程", news: "消息", social: "社群", gallery: "相簿", goods: "周邊", events: "應援活動", guide: "應援指南", fans: "粉絲專區" };
+  const NAV = [["profile", "YENA", ["profile", "records"]], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans"]]];
+  const groupOf = (r) => NAV.find((n) => (n[2] || [n[0]]).includes(r));
+  const BOTTOM = [["home", "🏠", "首頁"], ["schedule", "📅", "行程"], ["news", "📰", "消息"], ["gallery", "📸", "相簿"]];
+  const subTabs = (route) => {
+    const g = groupOf(route);
+    if (!g || !g[2]) return "";
+    return `<nav class="container subtabs" aria-label="${esc(t(g[1]))}">${g[2].map((r) => `<a href="#${r}" class="chip${r === route ? " active" : ""}">${t(TITLES[r])}</a>`).join("")}</nav>`;
+  };
   const parseHash = () => {
     const [r, qs] = location.hash.slice(1).split("?");
     return { route: pages[r] ? r : "home", d: new URLSearchParams(qs || "").get("d") };
@@ -1221,9 +1236,11 @@
     const changed = route !== curRoute;
     curRoute = route;
     evRegistry = [];
-    app.innerHTML = pages[route]();
-    document.title = route === "home" ? `${D.meta.siteName} | ${t("YENA 非官方粉絲站")}` : `${t(Object.fromEntries(NAV)[route])} | ${D.meta.siteName}`;
-    $$(".nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + route));
+    app.innerHTML = subTabs(route) + pages[route]();
+    document.title = route === "home" ? `${D.meta.siteName} | ${t("YENA 非官方粉絲站")}` : `${t(TITLES[route])} | ${D.meta.siteName}`;
+    const g = groupOf(route);
+    $$(".nav a").forEach((a) => a.classList.toggle("active", !!g && a.getAttribute("href") === "#" + g[0]));
+    $$(".bottom-bar [data-bb]").forEach((a) => a.classList.toggle("active", a.dataset.bb === route || (a.dataset.bb === "more" && !BOTTOM.some((b) => b[0] === route))));
     $("#nav").classList.remove("open");
     if (!keepScroll && (changed || !d)) window.scrollTo({ top: 0, behavior: "instant" });
     startCountdowns();
@@ -1334,7 +1351,8 @@
   /* ---------------- 外框 ---------------- */
   function renderShell() {
     document.documentElement.lang = { zh: "zh-Hant-TW", en: "en", ko: "ko" }[LANG];
-    $("#nav").innerHTML = NAV.map(([k, v]) => `<a href="#${k}">${t(v)}</a>`).join("");
+    $("#nav").innerHTML = `<a href="#home" class="nav-home">${t("首頁")}</a>` + NAV.map(([k, v, sub]) => `<a href="#${k}">${t(v)}${sub ? `<small>${sub.map((r) => t(TITLES[r])).join(" · ")}</small>` : ""}</a>`).join("");
+    $("#bottomBar").innerHTML = BOTTOM.map(([k, ic, lb]) => `<a href="#${k}" data-bb="${k}"><span>${ic}</span>${t(lb)}</a>`).join("") + `<button data-bb="more" id="moreBtn"><span>☰</span>${t("更多")}</button>`;
     const latest = Object.keys(NEWS_LANGS).flatMap((l) => ((A.news && A.news[l]) || []).slice(0, 2).map((n) => ({ ...n, lang: l }))).filter((n) => n.lang === LANG || (LANG === "zh" && n.lang === "zh")).slice(0, 2);
     const items = [...latest.map((n) => `📰 ${n.title}`), ...D.ticker].map((x) => `<span>${esc(x)}</span>`).join("");
     $("#ticker").innerHTML = `<div class="ticker-track">${items}${items}</div>`;
@@ -1372,6 +1390,7 @@
 
   function initShell() {
     $("#menuBtn").addEventListener("click", () => $("#nav").classList.toggle("open"));
+    $("#bottomBar").addEventListener("click", (e) => { if (e.target.closest("#moreBtn")) { e.stopPropagation(); $("#nav").classList.toggle("open"); } });
     $("#searchBtn").addEventListener("click", openSearch);
     $("#langSel").addEventListener("change", (e) => {
       LANG = e.target.value;
@@ -1382,7 +1401,7 @@
     });
     const root = document.documentElement;
     let theme = null;
-    try { theme = localStorage.getItem("yena-theme"); } catch (e) {}
+    try { theme = (location.search.match(/theme=(dark|light)/) || [])[1] || localStorage.getItem("yena-theme"); } catch (e) {}
     if (!theme) theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     const applyTheme = (th) => { root.dataset.theme = th; $("#themeBtn").textContent = th === "dark" ? "☀️" : "🌙"; };
     applyTheme(theme);

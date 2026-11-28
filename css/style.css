@@ -109,7 +109,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .icon-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
 .menu-btn { display: none; }
 
-@media (max-width: 1240px) {
+@media (max-width: 1080px) {
   .menu-btn { display: grid; }
   .header-tools { margin-left: auto; }
   .nav {
@@ -664,3 +664,37 @@ body[data-special="bday"] .hero-badge, body[data-special="solo"] .hero-badge, bo
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 140; overflow: hidden; }
 .confetti span { position: absolute; top: -3rem; animation: fall linear forwards; }
 @keyframes fall { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(var(--dx), 110vh) rotate(540deg); opacity: 0; } }
+
+/* v6：精簡導覽、分頁籤、手機底部列、翻譯標題 */
+.nav a small { display: none; }
+.nav .nav-home { display: none; }
+@media (max-width: 1080px) {
+  .nav .nav-home { display: block; }
+  .nav a small { display: block; font-size: .74rem; font-weight: 600; color: var(--muted); margin-top: 1px; }
+  .nav a.active small { color: rgba(255,255,255,.85); }
+}
+.subtabs { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 24px; }
+.subtabs + .page { padding-top: 14px; }
+.subtabs .chip { text-decoration: none; }
+.orig-title { margin: -2px 0 10px; font-size: .84rem; color: var(--muted); }
+
+.bottom-bar { display: none; }
+@media (max-width: 760px) {
+  .menu-btn { display: none !important; }
+  .bottom-bar {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(14px);
+    border-top: 2px solid var(--ink); padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  }
+  .bottom-bar a, .bottom-bar button {
+    display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0; border: 0; background: none;
+    text-decoration: none; color: var(--text-soft); font-size: .7rem; font-weight: 800; border-radius: 12px;
+  }
+  .bottom-bar span { font-size: 1.25rem; line-height: 1.2; }
+  .bottom-bar .active { background: var(--accent-soft); color: var(--accent-deep); }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .to-top { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .nav { max-height: calc(100vh - 66px - 70px); }
+}
+#app { overflow-x: clip; }
