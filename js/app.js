@@ -522,7 +522,7 @@
       <div class="grid grid-2" style="margin-top:8px">
         <div>
           <h2 class="section-title">${t("最新作品")} <a class="more" href="#music">${t("全部作品")} →</a></h2>
-          <div class="grid grid-2">${latest ? albumCard(latest) : ""}${vid ? videoCard(vid) : ""}</div>
+          <div class="grid grid-2 pair">${latest ? albumCard(latest) : ""}${vid ? videoCard(vid) : ""}</div>
         </div>
         <div>
           <h2 class="section-title">${t("近期行程")}</h2>
@@ -576,7 +576,7 @@
       <div class="grid grid-2">
         <div>
           <h2 class="section-title">${t("經歷年表")}</h2>
-          <div class="card"><div class="timeline">${P.timeline.map((x, i) => `<div class="tl-item"><div class="d">${fmtDate(x.date)}</div><h4>${esc(tl && tl[i] ? tl[i][0] : x.title)}</h4><p>${esc(tl && tl[i] ? tl[i][1] : x.desc)}</p></div>`).join("")}</div></div>
+          <div class="card"><div class="timeline" data-clip="5">${P.timeline.map((x, i) => `<div class="tl-item"><div class="d">${fmtDate(x.date)}</div><h4>${esc(tl && tl[i] ? tl[i][0] : x.title)}</h4><p>${esc(tl && tl[i] ? tl[i][1] : x.desc)}</p></div>`).join("")}</div></div>
         </div>
         <div>
           <h2 class="section-title">${t("YENA 小知識 TMI")}</h2>
@@ -610,10 +610,10 @@
         <div class="chips" style="margin:0">${chips.map(([k, v]) => `<button class="chip${musicState.type === k ? " active" : ""}" data-mtype="${k}">${t(v)}</button>`).join("")}</div>
         <button class="chip" data-morder style="margin-left:auto">${musicState.order === "new" ? "⬇ " + t("由新到舊") : "⬆ " + t("由舊到新")}</button>
       </div>
-      <div class="grid grid-auto">${list.map(albumCard).join("") || `<div class="empty">${t("沒有符合的作品")}</div>`}</div>
+      <div class="grid grid-auto" data-clip="6">${list.map(albumCard).join("") || `<div class="empty">${t("沒有符合的作品")}</div>`}</div>
 
       <h2 class="section-title">${t("官方最新影片")} <a class="more" href="https://www.youtube.com/@YENA_OFFICIAL" target="_blank" rel="noopener">YouTube ↗</a></h2>
-      <div class="grid video-grid">${M.videos.slice(0, 8).map(videoCard).join("")}</div>
+      <div class="grid video-grid" data-clip="4">${M.videos.slice(0, 8).map(videoCard).join("")}</div>
 
       <h2 class="section-title">${t("新手入坑推薦 6 首")}</h2>
       <div class="card table-wrap"><table class="tbl">
@@ -686,7 +686,10 @@
   };
 
   /* ---------- 消息 ---------- */
-  const newsState = { lang: "all", kw: "", n: 30 };
+  // 手機上列表先少顯示一點，按「顯示更多」再展開
+  const MOBILE = () => matchMedia("(max-width: 640px)").matches;
+  const PAGE_N = () => (MOBILE() ? 12 : 30);
+  const newsState = { lang: "all", kw: "", n: PAGE_N() };
   const newsFilter = () => {
     const kw = newsState.kw.trim().toLowerCase();
     return M.news.filter((n) => (newsState.lang === "all" || (newsState.lang === "curated" ? n.curated : n.lang === newsState.lang)) && (!kw || (n.title + " " + n.tl + " " + n.desc + " " + n.source).toLowerCase().includes(kw)));
@@ -731,7 +734,7 @@
         </div>
         <span style="margin-left:auto">${submitBtn("goods", t("投稿周邊"))}</span>
       </div>
-      <div class="grid grid-auto">${list.map(goodsCard).join("") || `<div class="empty">${t("沒有符合的品項")}</div>`}</div>
+      <div class="grid grid-auto" data-clip="6">${list.map(goodsCard).join("") || `<div class="empty">${t("沒有符合的品項")}</div>`}</div>
       <h2 class="section-title">${t("購買小提醒")}</h2>
       ${tipCards(CT("goodsTips"))}
     </section>`;
@@ -761,7 +764,7 @@
             ${M.wins.map((w) => `<tr><td>${fmtDate(w.date)}</td><td>${esc(w.show)}${w.episode ? ` <span class="note">EP.${esc(w.episode)}</span>` : ""}</td><td><b>${esc(w.song)}</b></td></tr>`).join("") || `<tr><td colspan="3" class="empty">${t("尚無資料")}</td></tr>`}
           </table></div>
           <h2 class="section-title">${t("📈 排行榜與紀錄")}</h2>
-          <div class="card">${(D.records || []).slice().sort(byNew).map((r) => `<div class="news-item"><div class="news-date"><b>${r.date.slice(8)}</b><span>${r.date.slice(0, 7).replace("-", ".")}</span></div><div class="news-body"><h4>${esc(r.title)}</h4><p>${esc(r.detail)}</p><div class="news-meta"><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.source)} ↗</a></div></div></div>`).join("")}</div>
+          <div class="card" data-clip="4">${(D.records || []).slice().sort(byNew).map((r) => `<div class="news-item"><div class="news-date"><b>${r.date.slice(8)}</b><span>${r.date.slice(0, 7).replace("-", ".")}</span></div><div class="news-body"><h4>${esc(r.title)}</h4><p>${esc(r.detail)}</p><div class="news-meta"><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.source)} ↗</a></div></div></div>`).join("")}</div>
         </div>
         <div>
           <h2 class="section-title">${t("🏆 頒獎典禮")}</h2>
@@ -796,7 +799,7 @@
       </div>
       <h2 class="section-title">${t("即將舉行")}</h2>
       ${up.length ? `<div class="grid grid-auto">${up.map(card).join("")}</div>` : `<div class="card empty">${t("目前沒有已登記的應援活動，歡迎投稿！")} 🐥</div>`}
-      ${past.length ? `<h2 class="section-title">${t("過去的活動")}</h2><div class="grid grid-auto">${past.map(card).join("")}</div>` : ""}
+      ${past.length ? `<h2 class="section-title">${t("過去的活動")}</h2><div class="grid grid-auto" data-clip="4">${past.map(card).join("")}</div>` : ""}
       <h2 class="section-title">${t("常見應援活動")}</h2>
       ${tipCards(CT("eventTypes"))}
     </section>`;
@@ -814,7 +817,7 @@
       <div class="grid grid-3">${D.socials.map(snsCard).join("")}</div>
       <p class="note-box" style="margin-top:16px">${t("標示「待確認」的帳號尚未經官方來源核對，連結會先帶你到該平台的搜尋結果，請認明官方認證標章 ✔️ 以免追到假帳號。")}</p>
       <h2 class="section-title">${t("最新動態")}</h2>
-      <div class="card">${feed.slice(0, 16).map((f) => `<${f.open ? "button" : "a"} class="feed-item clickable" ${f.open ? `data-open="${esc(f.open)}"` : `href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener"`}>
+      <div class="card" data-clip="6">${feed.slice(0, 16).map((f) => `<${f.open ? "button" : "a"} class="feed-item clickable" ${f.open ? `data-open="${esc(f.open)}"` : `href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener"`}>
           ${snsIcon(f.platform)}
           <div style="min-width:0;flex:1"><span class="note">${f.iso ? ago(f.iso) : fmtDate(f.date)}</span><p>${esc(f.text)}</p>${trLine(f.text)}</div>
           ${f.thumb ? `<div class="news-thumb" data-imgbox>${img(f.thumb, "", { fb: f.fb })}</div>` : ""}
@@ -915,7 +918,7 @@
         <button class="chip${galleryState.cat === "all" ? " active" : ""}" data-gcat="all">${t("全部")}</button>
         ${cats.map((k) => `<button class="chip${galleryState.cat === k ? " active" : ""}" data-gcat="${k}">${t(GCATS[k])}</button>`).join("")}
       </div>
-      <div class="gal-grid">${list.map((g) => `<button class="card gal-card" data-album="${g.id}">
+      <div class="gal-grid" data-clip="8">${list.map((g) => `<button class="card gal-card" data-album="${g.id}">
         <div class="gal-thumb" data-imgbox>${img(g.images[0].th, g.title, { fb: g.images[0].fb || g.images[0].u })}<span class="gal-count">📷 ${g.images.length}</span></div>
         <div class="gb"><span class="tag pink">${t(GCATS[g.cat])}</span> ${autoBadge(g)}<h4>${esc(g.title)}</h4><span class="note">${fmtDate(g.date)} · ${esc(g.credit)}</span></div>
       </button>`).join("")}</div>
@@ -1251,6 +1254,7 @@
     curRoute = route;
     evRegistry = [];
     app.innerHTML = subTabs(route) + pages[route]();
+    applyClip();
     document.title = route === "home" ? `${D.meta.siteName} | ${t("YENA 非官方粉絲站")}` : `${t(TITLES[route])} | ${D.meta.siteName}`;
     const g = groupOf(route);
     $$(".nav a").forEach((a) => {
@@ -1266,6 +1270,19 @@
     if (d && !$("#modal").classList.contains("open") && !$("#lb").classList.contains("open")) openDetail(d, false);
   }
   let evRegistry = [];
+  // 手機：有 data-clip 的列表和長表格只先顯示前幾筆
+  function applyClip(root = app) {
+    if (!MOBILE()) return;
+    root.querySelectorAll("[data-clip], table.tbl").forEach((box, i) => {
+      const isTbl = box.tagName === "TABLE";
+      const n = isTbl ? 6 : +box.dataset.clip;
+      const kids = isTbl ? [...box.rows].filter((r) => !r.querySelector("th")) : [...box.children];
+      if (kids.length <= n + 1) return;
+      kids.slice(n).forEach((k) => k.classList.add("clip-hide"));
+      box.dataset.clipId = "c" + i;
+      (box.closest(".table-wrap") || box).insertAdjacentHTML("afterend", `<button class="btn ghost sm clip-more" data-clip-more="c${i}">${t("顯示更多")}（+${kids.length - n}）</button>`);
+    });
+  }
 
   let cdTimer;
   function startCountdowns() {
@@ -1318,6 +1335,7 @@
       if (!was) { audio = new Audio(ds.preview); audio.play().catch(() => toast(t("無法播放試聽"))); audio.onended = stopAudio; el.classList.add("on"); el.textContent = "❚❚"; }
       return;
     }
+    if (ds.clipMore !== undefined) { $$(`[data-clip-id="${ds.clipMore}"] .clip-hide`).forEach((k) => k.classList.remove("clip-hide")); el.remove(); return; }
     if (ds.gcat) { galleryState.cat = ds.gcat; return render(true); }
     if (ds.ics) { const e = findEvent(ds.ics); if (e) downloadIcs([e], `yena-${e.date}.ics`); return; }
     if (ds.icsAll !== undefined) { const now = new Date(); downloadIcs(allEvents(yearsAround(now.getFullYear())).filter((e) => eventRange(e).end > now), "yena-schedule.ics"); return; }
@@ -1338,8 +1356,8 @@
     }
     if (ds.today !== undefined) { const td = todayStr(); Object.assign(schedState, { y: +td.slice(0, 4), m: +td.slice(5, 7), sel: null, view: "upcoming" }); return render(true); }
     if (ds.view) { schedState.view = ds.view; schedState.sel = null; return render(true); }
-    if (ds.nlang) { newsState.lang = ds.nlang; newsState.n = 30; return render(true); }
-    if (ds.newsMore !== undefined) { newsState.n += 30; $("[data-newslist]").innerHTML = newsListHtml(); return; }
+    if (ds.nlang) { newsState.lang = ds.nlang; newsState.n = PAGE_N(); return render(true); }
+    if (ds.newsMore !== undefined) { newsState.n += PAGE_N(); $("[data-newslist]").innerHTML = newsListHtml(); return; }
     if (ds.gst) { goodsState.st = ds.gst; return render(true); }
     if (ds.rres) { recState.res = ds.rres; return render(true); }
     if (ds.opt !== undefined && !quizState.answered) {
@@ -1361,7 +1379,7 @@
   }
 
   document.addEventListener("input", (ev) => {
-    if (ev.target.matches("[data-newskw]")) { newsState.kw = ev.target.value; newsState.n = 30; $("[data-newslist]").innerHTML = newsListHtml(); }
+    if (ev.target.matches("[data-newskw]")) { newsState.kw = ev.target.value; newsState.n = PAGE_N(); $("[data-newslist]").innerHTML = newsListHtml(); }
     if (ev.target.matches("[data-search]")) renderSearch(ev.target.value);
     if (ev.target.id === "fanSince") { try { localStorage.setItem("yena-fan-since", ev.target.value); } catch (e) {} updateFanDays(); }
   });
