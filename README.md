@@ -164,7 +164,7 @@ Android / 電腦：網站頁尾的「📲 加到主畫面」。iPhone：用 Safa
 | 頒獎典禮、音樂節目一位 | 英文維基百科 | 自動 |
 | CC 授權照片 | Wikimedia Commons | 自動 |
 | 粉絲投稿 | 標上 `approved` 的 GitHub Issues | 審核後自動 |
-| 新聞偵測行程 | 從收集到的新聞找「未來日期＋出演／發行」等字詞，標示「📰 新聞偵測」（待確認） | 自動 |
+| 新聞偵測行程 | 從收集到的新聞找「日期＋出演／播出／快閃店／發行」等字詞（含「오는 21일」這種只寫日的韓文，最近 30 天到未來 5 個月；爭議新聞排除），標示「📰 新聞偵測」（待確認） | 自動 |
 | 影片、動態標題翻譯 | 同上的 MyMemory（hashtag 先拿掉） | 自動 |
 
 自動資料存在 `data/auto.json`，由 `.github/workflows/update.yml` 每 4 小時執行 `scripts/update.mjs` 更新；部署時再用 `scripts/build-share.mjs` 產生分享預覽頁 `s/`（不進 git）。

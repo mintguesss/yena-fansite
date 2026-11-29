@@ -162,7 +162,7 @@ Plain HTML / CSS / JavaScript — no build step or dependencies.
 | Awards, music show wins | English Wikipedia | Auto |
 | CC-licensed photos | Wikimedia Commons | Auto |
 | Fan submissions | GitHub Issues labeled `approved` | After review |
-| Schedule detected from news | Future dates + words like "perform" / "comeback" in collected news, tagged "📰 From news" (unconfirmed) | Auto |
+| Schedule detected from news | Dates + words like "perform" / "airs" / "pop-up" / "comeback" in collected news (incl. Korean day-only dates, last 30 days to next 5 months, controversy news excluded), tagged "📰 From news" (unconfirmed) | Auto |
 | Video / feed title translation | Same MyMemory API (hashtags stripped) | Auto |
 
 - Auto data lives in `data/auto.json`, refreshed every 4 hours by `.github/workflows/update.yml` running `scripts/update.mjs`. Share-preview pages (`s/`) are generated at deploy time by `scripts/build-share.mjs`.

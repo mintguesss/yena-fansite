@@ -28,7 +28,7 @@ const YT_CHANNEL = "UCkrDEGNM3mqZXHk2MfnOjMw";
 const WIKI_PAGE = "Choi_Ye-na";
 const COMMONS_CAT = "Category:Choi_Ye-na";
 const NEWS_FEEDS = {
-  ko: { q: ["최예나", "최예나 출연", "최예나 라인업", "최예나 컴백"], mkt: "ko-KR", match: /최예나|예나|YENA/i },
+  ko: { q: ["최예나", "최예나 출연", "최예나 라인업", "최예나 컴백", "최예나 방송", "최예나 팝업", "최예나 발탁"], mkt: "ko-KR", match: /최예나|예나|YENA/i },
   en: { q: ["Choi Yena", "YENA kpop", "Yena IZ*ONE"], mkt: "en-US", match: /yena|ye-na/i },
   zh: { q: "崔叡娜", mkt: "zh-TW", match: /崔叡娜|叡娜|YENA/i },
 };
@@ -481,33 +481,47 @@ async function translateTitles(list, cache) {
 
 /* 從新聞偵測行程：找「未來日期＋出演／發行等關鍵字」，標成待確認，附原文連結 */
 const EN_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-const EVENT_WORDS = /출연|출격|참석|합류|라인업|개최|컴백|발매|공개|팬미팅|팬사인회|콘서트|투어|공연|무대|시상식|어워즈|페스티벌|축제|perform|lineup|line-up|attend|comeback|release|fan ?meeting|concert|tour|festival|awards|出演|出席|陣容|回歸|發行|演唱會|見面會|頒獎/i;
+const EVENT_WORDS = /방송|팝업|오픈|열린다|진행|출연|출격|참석|합류|라인업|개최|컴백|발매|공개|팬미팅|팬사인회|콘서트|투어|공연|무대|시상식|어워즈|페스티벌|축제|perform|lineup|line-up|attend|comeback|release|fan ?meeting|concert|tour|festival|awards|出演|出席|陣容|回歸|發行|演唱會|見面會|頒獎/i;
+// 爭議、八卦類新聞的日期通常不是行程
+const NOISE_WORDS = /표절|논란|해명|의혹|사과|루머|열애|controvers|plagiar|rumou?r|爭議|抄襲|道歉/i;
 const CAT_RULES = [
   [/컴백|발매|comeback|release|回歸|發行/i, "release"],
   [/어워즈|시상식|awards|MAMA|AAA|MMA|頒獎/i, "award"],
   [/콘서트|투어|팬미팅|팬콘|concert|tour|fan ?meeting|演唱會|見面會/i, "concert"],
   [/뮤직뱅크|인기가요|음악중심|엠카운트다운|쇼챔피언|더쇼|music bank|inkigayo|music core|countdown/i, "show"],
-  [/예능|라디오|radio|variety|綜藝/i, "variety"],
   [/축제|페스티벌|festival|가요대전|가요대축제|가요대제전/i, "concert"],
+  [/예능|라디오|방송|놀면 뭐하니|아는 형님|런닝맨|radio|variety|綜藝/i, "variety"],
+  [/팝업|뮤즈|모델|콜라보|협업|pop-?up|collab/i, "etc"],
 ];
+// 只有「21일」沒有月份時，用文章日期推月份（取最接近發文日的那個月）
+function dayOnly(pub, d, hint) {
+  const c = [-1, 0, 1].map((k) => Date.UTC(pub.getUTCFullYear(), pub.getUTCMonth() + k, d)).filter((t) => new Date(t).getUTCDate() === d);
+  const pick = hint === "오는" ? c.filter((t) => t >= pub - 86400000) : hint === "지난" ? c.filter((t) => t <= +pub + 86400000) : c;
+  return (pick.length ? pick : c).sort((a, b) => Math.abs(a - pub) - Math.abs(b - pub))[0];
+}
 function newsEvents(newsByLang) {
   const found = new Map();
   const now = Date.now();
   for (const [lang, list] of Object.entries(newsByLang || {})) {
     for (const n of list) {
       const text = `${n.title} ${n.desc || ""}`;
-      if (!EVENT_WORDS.test(text)) continue;
+      if (!EVENT_WORDS.test(text) || NOISE_WORDS.test(n.title)) continue;
       const pub = new Date(n.date || now);
       const dates = [];
       for (const m of text.matchAll(/(?:(\d{4})년\s*)?(\d{1,2})월\s*(\d{1,2})일/g)) dates.push([m[1], +m[2], +m[3]]);
       for (const m of text.matchAll(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日/g)) dates.push([m[1], +m[2], +m[3]]);
       for (const m of text.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,\s*(\d{4}))?/gi)) dates.push([m[3], EN_MON[m[1].slice(0, 3).toLowerCase()], +m[2]]);
+      // 「오는 21일」「21일 방송」「21일 오후 6시」這類只寫日的韓文
+      for (const m of text.matchAll(/(?<![\d월])(?:(오는|지난)\s*)?(\d{1,2})일\s*(?:\([월화수목금토일]\)\s*)?(?=(?:오후|오전|저녁|밤|\d{1,2}시|방송|첫 방송|공개|발매|개최|열리|열린|진행|출연|오픈))/g)) {
+        const t = dayOnly(pub, +m[2], m[1]);
+        if (t) { const x = new Date(t); dates.push([String(x.getUTCFullYear()), x.getUTCMonth() + 1, x.getUTCDate()]); }
+      }
       for (const [y0, mo, d] of dates) {
         if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
         let y = +y0 || pub.getUTCFullYear();
         let when = Date.UTC(y, mo - 1, d);
         if (!y0 && when < pub - 20 * 86400000) { y++; when = Date.UTC(y, mo - 1, d); } // 年底文章講明年 1 月
-        if (when < now - 86400000 || when > now + 150 * 86400000) continue; // 只要未來 5 個月內
+        if (when < now - 30 * 86400000 || when > now + 150 * 86400000) continue; // 最近 30 天到未來 5 個月
         const date = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const category = (CAT_RULES.find(([re]) => re.test(text)) || [, "etc"])[1];
         const key = date + category;
