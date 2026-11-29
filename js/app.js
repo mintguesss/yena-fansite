@@ -1402,6 +1402,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn ghost sm" data-install hidden>📲 ${t("加到主畫面")}</button>
           <a class="btn ghost sm" href="https://github.com/${D.meta.repo}/issues/new/choose" target="_blank" rel="noopener">✍️ ${t("投稿 / 回報錯誤")}</a>
+          <button class="btn ghost sm" data-duck-toggle aria-pressed="true">🐥 ${t("小鴨散步")}</button>
         </div>
       </div>
       <details class="foot-src">
