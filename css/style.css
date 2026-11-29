@@ -866,3 +866,23 @@ body[data-special="bday"] .hero-badge, body[data-special="solo"] .hero-badge, bo
   .home-news > :nth-child(n+3) { display: none; }
   .home-follow { margin-bottom: 48px; }
 }@media (max-width: 760px) { .header-tools { margin-left: auto !important; } }
+
+/* ===== v11 emoji 換成原創圖示、頁尾精簡 ===== */
+.emo { display: inline-flex; vertical-align: -0.2em; line-height: 1; }
+.emo .ic { width: 1.2em; height: 1.2em; }
+.page-title .emo .ic { width: 1.05em; height: 1.05em; }
+.icon-btn { padding: 0; }
+.icon-btn .ic { display: block; margin: auto; }
+.menu-btn .ic { width: 24px; height: 24px; }
+.avatar::after { content: ""; width: 58px; height: 58px; background: var(--ic-profile) center / contain no-repeat; filter: none; }
+.fact-list li::before { content: ""; width: 1.25em; height: 1.25em; margin-top: .1em; background: var(--ic-profile) center / contain no-repeat; }
+.home-works { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; }
+/* 頁尾：電腦也精簡 */
+#footer { padding-top: 26px; padding-bottom: 26px; font-size: .86rem; }
+.footer-inner { gap: 18px 40px; }
+#footer h5 { margin: 0 0 6px; }
+.foot-src summary { pointer-events: auto !important; }
+.foot-src summary h5::after { content: " ▾"; color: var(--muted); }
+.foot-src[open] summary h5::after { content: " ▴"; }
+.foot-src ul { columns: 2; column-gap: 18px; margin: 6px 0 0; }.ticker-track span::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .4em; vertical-align: -0.15em; background: var(--ic-heart) center / contain no-repeat; }
+.float-hearts .emo .ic { width: 1em; height: 1em; }

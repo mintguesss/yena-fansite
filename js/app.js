@@ -520,7 +520,7 @@
       <div class="grid news-grid home-news">${M.news.filter((n) => n.image).slice(0, 4).map(newsCard).join("")}</div>
 
       <h2 class="section-title">${t("最新作品")} <a class="more" href="#music">${t("全部作品")} →</a></h2>
-      <div class="grid home-works">${M.releases.slice().sort(byNew).slice(0, 2).map(albumCard).join("")}${M.videos.filter((v) => !v.short).slice(0, 2).map(videoCard).join("")}</div>
+      <div class="grid home-works">${M.releases.slice().sort(byNew).slice(0, 2).map(albumCard).join("")}</div>
 
       <h2 class="section-title">${t("最新照片")} <a class="more" href="#gallery">${t("進入相簿")} →</a></h2>
       <div class="photo-strip">${photoAlbums.flatMap((g) => g.images.slice(0, 4).map((p, i) => img(p.th, p.cap || g.title, { fb: p.fb || p.u, attrs: `data-photo="${g.id},${i}"` }))).join("")}</div>
@@ -1404,7 +1404,7 @@
           <a class="btn ghost sm" href="https://github.com/${D.meta.repo}/issues/new/choose" target="_blank" rel="noopener">✍️ ${t("投稿 / 回報錯誤")}</a>
         </div>
       </div>
-      <details class="foot-src"${MOBILE() ? "" : " open"}>
+      <details class="foot-src">
         <summary><h5>${t("資料來源")}</h5></summary>
         <p style="margin:0 0 8px">${t("照片與新聞版權屬原著作權人，本站以連結方式引用並標註來源；小鴨插圖為原創。")}</p>
         <ul>${[...D.sources, { name: "Bing News RSS", url: "https://www.bing.com/news" }, { name: "iTunes / Apple Music", url: "https://music.apple.com/kr/artist/1605086668" }, { name: "YouTube @YENA_OFFICIAL", url: "https://www.youtube.com/@YENA_OFFICIAL" }, { name: "Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/Category:Choi_Ye-na" }].filter((s, i, a) => a.findIndex((x) => x.name === s.name) === i).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a></li>`).join("")}</ul>
