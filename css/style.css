@@ -834,3 +834,35 @@ body[data-special="bday"] .hero-badge, body[data-special="solo"] .hero-badge, bo
   .news-item .news-meta .mt-tag, .news-item .news-meta [title] { display: none; }
   .news-item h4 { margin: 0 0 3px; }
 }@media (max-width: 640px) { .grid-3 { scrollbar-width: none; } .grid-3::-webkit-scrollbar { display: none; } }
+
+/* ===== v10 原創圖示、右上選單、首頁調整 ===== */
+.ic { width: 1.5em; height: 1.5em; flex: none; display: inline-block; vertical-align: middle; overflow: visible; }
+.icon-btn .ic { width: 26px; height: 26px; }
+.nav a::before { content: none !important; }
+.nav-tools { display: none; }
+@media (min-width: 1081px) { .nav .ic { display: none; } }
+@media (max-width: 1080px) {
+  .nav a .ic, .nav .nav-menu a .ic { width: 34px; height: 34px; }
+  .nav a { gap: 4px; }
+}
+@media (max-width: 760px) {
+  .header-tools #searchBtn, .header-tools #langSel, .header-tools #themeBtn { display: none; }
+  .header-tools .menu-btn { display: grid !important; }
+  .nav-tools { display: flex; grid-column: 1 / -1; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 2px dashed var(--line); }
+  .nav-tool {
+    flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0;
+    padding: 8px 6px; border-radius: 999px; border: 2px solid var(--ink); background: var(--surface);
+    box-shadow: 2px 2px 0 var(--ink); font: inherit; font-size: .8rem; font-weight: 800; color: var(--text); cursor: pointer;
+  }
+  .nav-tool .ic { width: 22px; height: 22px; }
+  .nav-tool select { border: 0; background: none; font: inherit; color: inherit; min-width: 0; padding: 0; appearance: none; -webkit-appearance: none; text-align: center; cursor: pointer; }
+  .bottom-bar .ic { width: 26px; height: 26px; margin-bottom: 1px; }
+  .bottom-bar .active .ic { transform: translateY(-1px) scale(1.06); }
+}
+.home-works { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .home-works { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.home-follow { margin-bottom: 64px; }
+@media (max-width: 640px) {
+  .home-news > :nth-child(n+3) { display: none; }
+  .home-follow { margin-bottom: 48px; }
+}@media (max-width: 760px) { .header-tools { margin-left: auto !important; } }

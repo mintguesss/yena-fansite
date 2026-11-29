@@ -517,24 +517,16 @@
       </div>` : ""}
 
       <h2 class="section-title">${t("最新消息")} <a class="more" href="#news">${t("更多消息")} →</a></h2>
-      <div class="grid news-grid">${M.news.filter((n) => n.image).slice(0, 4).map(newsCard).join("")}</div>
+      <div class="grid news-grid home-news">${M.news.filter((n) => n.image).slice(0, 4).map(newsCard).join("")}</div>
 
-      <div class="grid grid-2" style="margin-top:8px">
-        <div>
-          <h2 class="section-title">${t("最新作品")} <a class="more" href="#music">${t("全部作品")} →</a></h2>
-          <div class="grid grid-2 pair">${latest ? albumCard(latest) : ""}${vid ? videoCard(vid) : ""}</div>
-        </div>
-        <div>
-          <h2 class="section-title">${t("近期行程")}</h2>
-          <div class="card" data-clip="2">${next.length ? next.map(eventHtml).join("") : `<div class="empty">${t("目前沒有已公布的行程")}</div>`}</div>
-        </div>
-      </div>
+      <h2 class="section-title">${t("最新作品")} <a class="more" href="#music">${t("全部作品")} →</a></h2>
+      <div class="grid home-works">${M.releases.slice().sort(byNew).slice(0, 2).map(albumCard).join("")}${M.videos.filter((v) => !v.short).slice(0, 2).map(videoCard).join("")}</div>
 
       <h2 class="section-title">${t("最新照片")} <a class="more" href="#gallery">${t("進入相簿")} →</a></h2>
       <div class="photo-strip">${photoAlbums.flatMap((g) => g.images.slice(0, 4).map((p, i) => img(p.th, p.cap || g.title, { fb: p.fb || p.u, attrs: `data-photo="${g.id},${i}"` }))).join("")}</div>
 
       <h2 class="section-title">${t("追蹤 YENA")}</h2>
-      <div class="grid grid-3">${D.socials.slice(0, 3).map(snsCard).join("")}</div>
+      <div class="grid grid-3 home-follow">${D.socials.slice(0, 3).map(snsCard).join("")}</div>
     </div>`;
   };
 
@@ -1238,8 +1230,9 @@
   const TITLES = { home: "首頁", profile: "簡介", records: "成績", music: "作品", schedule: "行程", news: "消息", social: "社群", gallery: "相簿", goods: "周邊", events: "應援活動", guide: "應援指南", fans: "粉絲專區" };
   const NAV = [["profile", "簡介", ["profile", "records"], "tabs"], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans"]]];
   const groupOf = (r) => NAV.find((n) => (n[2] || [n[0]]).includes(r));
-  const NAV_IC = { home: "🏠", profile: "🐥", records: "🏆", music: "🎵", schedule: "📅", news: "📰", social: "💬", gallery: "📸", goods: "🛍️", events: "💛", guide: "📣", fans: "🎓" };
-  const BOTTOM = [["home", "🏠", "首頁"], ["schedule", "📅", "行程"], ["news", "📰", "消息"], ["gallery", "📸", "相簿"]];
+  const IC = (n) => (window.YENA_IC ? window.YENA_IC(n) : "");
+  const navLink = (r, label, cls = "") => `<a href="#${r}"${cls ? ` class="${cls}"` : ""}>${IC(r)}<span>${label}</span></a>`;
+  const BOTTOM = [["home", "首頁"], ["schedule", "行程"], ["news", "消息"], ["gallery", "相簿"], ["music", "作品"]];
   const subTabs = (route) => {
     const g = groupOf(route);
     if (!g || !g[2]) return "";
@@ -1388,10 +1381,14 @@
   /* ---------------- 外框 ---------------- */
   function renderShell() {
     document.documentElement.lang = { zh: "zh-Hant-TW", en: "en", ko: "ko" }[LANG];
-    $("#nav").innerHTML = `<a href="#home" class="nav-home" data-ic="${NAV_IC.home}">${t("首頁")}</a>` + NAV.map(([k, v, sub, mode]) => sub && mode !== "tabs"
-      ? `<div class="nav-group"><a href="#${k}" class="nav-top" aria-haspopup="true">${t(v)}<i class="caret" aria-hidden="true">▾</i></a><div class="nav-menu">${sub.map((r) => `<a href="#${r}" class="nav-sub" data-ic="${NAV_IC[r]}">${t(TITLES[r])}</a>`).join("")}</div></div>`
-      : `<a href="#${k}" data-ic="${NAV_IC[k]}">${t(v)}</a>`).join("");
-    $("#bottomBar").innerHTML = BOTTOM.map(([k, ic, lb]) => `<a href="#${k}" data-bb="${k}"><span>${ic}</span>${t(lb)}</a>`).join("") + `<button data-bb="more" id="moreBtn"><span>☰</span>${t("更多")}</button>`;
+    $("#nav").innerHTML = navLink("home", t("首頁"), "nav-home") + NAV.map(([k, v, sub, mode]) => sub && mode !== "tabs"
+      ? `<div class="nav-group"><a href="#${k}" class="nav-top" aria-haspopup="true">${t(v)}<i class="caret" aria-hidden="true">▾</i></a><div class="nav-menu">${sub.map((r) => navLink(r, t(TITLES[r]), "nav-sub")).join("")}</div></div>`
+      : navLink(k, t(v))).join("") +
+      `<div class="nav-tools"><button class="nav-tool" data-tool="search">${IC("search")}<span>${t("搜尋")}</span></button><label class="nav-tool">${IC("globe")}<select data-tool="lang" aria-label="Language">${$("#langSel").innerHTML}</select></label><button class="nav-tool" data-tool="theme">${IC(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")}<span>${t(document.documentElement.dataset.theme === "dark" ? "淺色模式" : "深色模式")}</span></button></div>`;
+    $("#nav [data-tool=lang]").value = LANG;
+    $("#searchBtn").innerHTML = IC("search");
+    $("#menuBtn").innerHTML = IC("menu");
+    $("#bottomBar").innerHTML = BOTTOM.map(([k, lb]) => `<a href="#${k}" data-bb="${k}">${IC(k)}${t(lb)}</a>`).join("");
     const latest = Object.keys(NEWS_LANGS).flatMap((l) => ((A.news && A.news[l]) || []).slice(0, 2).map((n) => ({ ...n, lang: l }))).filter((n) => n.lang === LANG || (LANG === "zh" && n.lang === "zh")).slice(0, 2);
     const items = [...latest.map((n) => `📰 ${n.title}`), ...D.ticker].map((x) => `<span>${esc(x)}</span>`).join("");
     $("#ticker").innerHTML = `<div class="ticker-track">${items}${items}</div>`;
@@ -1429,7 +1426,14 @@
 
   function initShell() {
     $("#menuBtn").addEventListener("click", () => $("#nav").classList.toggle("open"));
-    $("#bottomBar").addEventListener("click", (e) => { if (e.target.closest("#moreBtn")) { e.stopPropagation(); $("#nav").classList.toggle("open"); } });
+    $("#nav").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tool]");
+    if (!b || b.tagName === "SELECT") return;
+    $("#nav").classList.remove("open");
+    if (b.dataset.tool === "search") openSearch();
+    if (b.dataset.tool === "theme") $("#themeBtn").click();
+  });
+  $("#nav").addEventListener("change", (e) => { if (e.target.dataset.tool === "lang") { $("#langSel").value = e.target.value; $("#langSel").dispatchEvent(new Event("change")); } });
     $("#searchBtn").addEventListener("click", openSearch);
     $("#langSel").addEventListener("change", (e) => {
       LANG = e.target.value;
@@ -1442,7 +1446,12 @@
     let theme = null;
     try { theme = (location.search.match(/theme=(dark|light)/) || [])[1] || localStorage.getItem("yena-theme"); } catch (e) {}
     if (!theme) theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    const applyTheme = (th) => { root.dataset.theme = th; $("#themeBtn").textContent = th === "dark" ? "☀️" : "🌙"; };
+    const applyTheme = (th) => {
+    root.dataset.theme = th;
+    $("#themeBtn").innerHTML = IC(th === "dark" ? "sun" : "moon");
+    const tb = $("#nav [data-tool=theme]");
+    if (tb) tb.innerHTML = `${IC(th === "dark" ? "sun" : "moon")}<span>${t(th === "dark" ? "淺色模式" : "深色模式")}</span>`;
+  };
     applyTheme(theme);
     $("#themeBtn").addEventListener("click", () => {
       theme = root.dataset.theme === "dark" ? "light" : "dark";
