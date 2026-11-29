@@ -526,7 +526,7 @@
         </div>
         <div>
           <h2 class="section-title">${t("近期行程")}</h2>
-          <div class="card">${next.length ? next.map(eventHtml).join("") : `<div class="empty">${t("目前沒有已公布的行程")}</div>`}</div>
+          <div class="card" data-clip="2">${next.length ? next.map(eventHtml).join("") : `<div class="empty">${t("目前沒有已公布的行程")}</div>`}</div>
         </div>
       </div>
 
@@ -1238,6 +1238,7 @@
   const TITLES = { home: "首頁", profile: "簡介", records: "成績", music: "作品", schedule: "行程", news: "消息", social: "社群", gallery: "相簿", goods: "周邊", events: "應援活動", guide: "應援指南", fans: "粉絲專區" };
   const NAV = [["profile", "簡介", ["profile", "records"], "tabs"], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans"]]];
   const groupOf = (r) => NAV.find((n) => (n[2] || [n[0]]).includes(r));
+  const NAV_IC = { home: "🏠", profile: "🐥", records: "🏆", music: "🎵", schedule: "📅", news: "📰", social: "💬", gallery: "📸", goods: "🛍️", events: "💛", guide: "📣", fans: "🎓" };
   const BOTTOM = [["home", "🏠", "首頁"], ["schedule", "📅", "行程"], ["news", "📰", "消息"], ["gallery", "📸", "相簿"]];
   const subTabs = (route) => {
     const g = groupOf(route);
@@ -1387,9 +1388,9 @@
   /* ---------------- 外框 ---------------- */
   function renderShell() {
     document.documentElement.lang = { zh: "zh-Hant-TW", en: "en", ko: "ko" }[LANG];
-    $("#nav").innerHTML = `<a href="#home" class="nav-home">${t("首頁")}</a>` + NAV.map(([k, v, sub, mode]) => sub && mode !== "tabs"
-      ? `<div class="nav-group"><a href="#${k}" class="nav-top" aria-haspopup="true">${t(v)}<i class="caret" aria-hidden="true">▾</i></a><div class="nav-menu">${sub.map((r) => `<a href="#${r}" class="nav-sub">${t(TITLES[r])}</a>`).join("")}</div></div>`
-      : `<a href="#${k}">${t(v)}</a>`).join("");
+    $("#nav").innerHTML = `<a href="#home" class="nav-home" data-ic="${NAV_IC.home}">${t("首頁")}</a>` + NAV.map(([k, v, sub, mode]) => sub && mode !== "tabs"
+      ? `<div class="nav-group"><a href="#${k}" class="nav-top" aria-haspopup="true">${t(v)}<i class="caret" aria-hidden="true">▾</i></a><div class="nav-menu">${sub.map((r) => `<a href="#${r}" class="nav-sub" data-ic="${NAV_IC[r]}">${t(TITLES[r])}</a>`).join("")}</div></div>`
+      : `<a href="#${k}" data-ic="${NAV_IC[k]}">${t(v)}</a>`).join("");
     $("#bottomBar").innerHTML = BOTTOM.map(([k, ic, lb]) => `<a href="#${k}" data-bb="${k}"><span>${ic}</span>${t(lb)}</a>`).join("") + `<button data-bb="more" id="moreBtn"><span>☰</span>${t("更多")}</button>`;
     const latest = Object.keys(NEWS_LANGS).flatMap((l) => ((A.news && A.news[l]) || []).slice(0, 2).map((n) => ({ ...n, lang: l }))).filter((n) => n.lang === LANG || (LANG === "zh" && n.lang === "zh")).slice(0, 2);
     const items = [...latest.map((n) => `📰 ${n.title}`), ...D.ticker].map((x) => `<span>${esc(x)}</span>`).join("");
@@ -1401,16 +1402,16 @@
         <h5>🐥 YENA FANS</h5>
         <p style="margin:0 0 8px">${esc(t(D.meta.disclaimer))}</p>
         <p style="margin:0 0 8px">${t("人工資料更新：{a}　·　自動資料更新：{b}", { a: fmtDate(D.meta.updated), b: A.updatedAt ? `${fmtDate(A.updatedAt)} (${ago(A.updatedAt)})` : "—" })}</p>
-        <p style="margin:0 0 12px">${t("照片與新聞版權屬原著作權人，本站以連結方式引用並標註來源；小鴨插圖為原創。")}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn ghost sm" data-install hidden>📲 ${t("加到主畫面")}</button>
           <a class="btn ghost sm" href="https://github.com/${D.meta.repo}/issues/new/choose" target="_blank" rel="noopener">✍️ ${t("投稿 / 回報錯誤")}</a>
         </div>
       </div>
-      <div>
-        <h5>${t("資料來源")}</h5>
+      <details class="foot-src"${MOBILE() ? "" : " open"}>
+        <summary><h5>${t("資料來源")}</h5></summary>
+        <p style="margin:0 0 8px">${t("照片與新聞版權屬原著作權人，本站以連結方式引用並標註來源；小鴨插圖為原創。")}</p>
         <ul>${[...D.sources, { name: "Bing News RSS", url: "https://www.bing.com/news" }, { name: "iTunes / Apple Music", url: "https://music.apple.com/kr/artist/1605086668" }, { name: "YouTube @YENA_OFFICIAL", url: "https://www.youtube.com/@YENA_OFFICIAL" }, { name: "Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/Category:Choi_Ye-na" }].filter((s, i, a) => a.findIndex((x) => x.name === s.name) === i).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a></li>`).join("")}</ul>
-      </div>
+      </details>
     </div>`;
     if (installEvt) $("[data-install]").hidden = false;
     renderSpecial();
