@@ -66,6 +66,9 @@ Fan event submissions, a fan guide, the YENA quiz and a fandom glossary.
 </table>
 
 > 🔍 Site-wide search (press `/`) · 🌐 中文 / English / 한국어 · 🌙 Dark mode · 📱 Installable on your home screen · 🔗 Rich previews on LINE / Discord / X · 🎂 Special themes on birthdays and anniversaries
+>
+> 🐥 **Walking duck**: roams the page and talks in YENA's voice when tapped; hold it for 5 s to pick it up and drop it top-left to park it. Several easter eggs make YENA pop out.
+> 🎮 **Duck Playground**: daily check-in stamps, duck outfits, unlockable original wallpapers, a phone lightstick and a YENA puzzle.
 
 <br>
 

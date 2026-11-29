@@ -9,7 +9,7 @@
    - 累積點擊 10／50／100／117／929 次：紀念台詞＋YENA 跳舞
    頁尾「小鴨散步」可關閉；減少動態效果時小鴨不走動。 */
 (function () {
-  const KEY_OFF = "yena-duck-off", KEY_PATS = "yena-duck-pats", KEY_OUTFIT = "yena-duck-outfit";
+  const KEY_OFF = "yena-duck-off", KEY_PATS = "yena-duck-pats", KEY_OUTFIT = "yena-duck-outfit", KEY_PARK = "yena-duck-park";
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -97,21 +97,23 @@
   const duckSvg = (o = outfit()) => `<svg viewBox="0 0 200 200" overflow="visible" aria-hidden="true"><use href="#duck"/>${(OUTFITS[o] || OUTFITS.none).svg}</svg>`;
 
   /* ---------- YENA 跳出來 ---------- */
-  const SPRITES = { dance: 30, point: 12, sleep: 12, cat: 12, pout: 1 };
+  const SPRITES = { dance: 1, sing: 1, sleep: 1, cat: 1, pout: 1 };
   const base = (document.currentScript && document.currentScript.src.replace(/js\/duck\.js.*$/, "")) || "";
   let popEl = null, popTimer = 0;
   function pop(kind = "dance", row = null, where = "bottom") {
     if (popEl) popEl.remove();
     clearTimeout(popTimer);
-    const n = SPRITES[kind] || 1;
-    popEl = document.createElement("div");
-    popEl.className = `yena-pop ${where}`;
-    popEl.setAttribute("role", "status");
-    popEl.innerHTML = `<div class="yp-sprite" style="--n:${n};background-image:url('${base}assets/yena/${kind}.webp')"></div>${row ? `<div class="yp-say"><b>${esc(row[0])}</b>${sub(row) ? `<small>${esc(sub(row))}</small>` : ""}</div>` : ""}`;
-    popEl.addEventListener("click", hidePop);
-    document.body.appendChild(popEl);
-    requestAnimationFrame(() => popEl && popEl.classList.add("in"));
-    popTimer = setTimeout(hidePop, kind === "dance" ? 5200 : 4200);
+    if (!SPRITES[kind]) kind = "dance";
+    const box = document.createElement("div");
+    popEl = box;
+    box.className = `yena-pop ${where} k-${kind}`;
+    box.setAttribute("role", "status");
+    box.innerHTML = `<div class="yp-card"><span class="yp-deco a">${IC("sparkle")}</span><span class="yp-deco b">${IC("heart")}</span><img class="yp-img" alt="YENA" src="${base}assets/yena/${kind}.webp"></div>${row ? `<div class="yp-say"><b>${esc(row[0])}</b>${sub(row) ? `<small>${esc(sub(row))}</small>` : ""}</div>` : ""}`;
+    box.addEventListener("click", hidePop);
+    document.body.appendChild(box);
+    const show = () => { if (popEl === box && !box.classList.contains("in")) { box.classList.add("in"); popTimer = setTimeout(hidePop, kind === "dance" ? 9000 : 5000); } };
+    const im = box.querySelector("img");
+    if (im.complete) requestAnimationFrame(show); else { im.onload = show; im.onerror = show; setTimeout(show, 2500); }
   }
   function hidePop() {
     if (!popEl) return;
@@ -161,11 +163,83 @@
     x = 10 + Math.random() * (innerWidth - SIZE() - 20);
     y = maxY();
     pickTarget();
-    el.addEventListener("click", tap);
+    el.addEventListener("click", (e) => { if (Date.now() < noClickUntil) { e.preventDefault(); return; } tap(); });
+    el.addEventListener("pointerdown", holdStart);
+    el.addEventListener("pointermove", holdMove);
+    el.addEventListener("pointerup", holdEnd);
+    el.addEventListener("pointercancel", holdEnd);
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } });
     el.addEventListener("animationend", (e) => { if (e.animationName === "wd-hop") el.classList.remove("jump"); });
+    if (store.get(KEY_PARK) === "1") { mode = "park"; x = PARK.x(); y = PARK.y(); dir = 1; }
     place();
     if (!reduce) raf = requestAnimationFrame(loop);
+    else el.classList.toggle("parked", mode === "park");
+  }
+
+  /* 長按 5 秒抓起來；丟到左上角就停在那裡，點一下再出發 */
+  const PARK = { x: () => 10, y: () => (mobile() ? 70 : 76) };
+  const HOLD_MS = 5000;
+  let hold = null, noClickUntil = 0, zone = null;
+  const inZone = () => x < 150 && y < 210;
+  function holdStart(e) {
+    if (e.button > 0 || mode === "held") return;
+    hold = { id: e.pointerId, sx: e.clientX, sy: e.clientY, t: setTimeout(grab, HOLD_MS), hint: setTimeout(() => speak(["계속 누르면 잡을 수 있어!", "繼續按住就能把我抓起來！", "Keep holding to pick me up!"], 2600), 900) };
+    el.classList.add("charging");
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function holdMove(e) {
+    if (!hold || hold.id !== e.pointerId) return;
+    if (mode === "held") {
+      x = clamp(e.clientX - SIZE() / 2, 0, innerWidth - SIZE());
+      y = clamp(e.clientY - SIZE() * 0.6, 0, innerHeight - SIZE());
+      dir = e.movementX > 0 ? 1 : e.movementX < 0 ? -1 : dir;
+      if (zone) zone.classList.toggle("hot", inZone());
+      if (reduce) place();
+    } else if (Math.hypot(e.clientX - hold.sx, e.clientY - hold.sy) > 14) cancelHold();
+  }
+  function cancelHold() {
+    if (!hold) return;
+    clearTimeout(hold.t); clearTimeout(hold.hint);
+    el.classList.remove("charging");
+    hold = null;
+  }
+  function grab() {
+    if (!hold || !el) return;
+    clearTimeout(hold.hint);
+    el.classList.remove("charging");
+    mode = "held";
+    el.classList.add("held");
+    store.set(KEY_PARK, "0");
+    speak(["앗! 잡혔다~ 어디로 가?", "啊！被抓到了～要去哪？", "Eek! Where are we going?"], 2600);
+    if (navigator.vibrate) navigator.vibrate(30);
+    zone = document.createElement("div");
+    zone.className = "duck-park-zone";
+    zone.innerHTML = `<span>${IC("home")}</span><small>${esc(L("放這裡休息", "Park here", "여기 두기"))}</small>`;
+    document.body.appendChild(zone);
+  }
+  function holdEnd(e) {
+    if (!hold || hold.id !== e.pointerId) return;
+    const wasHeld = mode === "held";
+    cancelHold();
+    if (!wasHeld) return;
+    noClickUntil = Date.now() + 400;
+    el.classList.remove("held");
+    if (zone) { zone.remove(); zone = null; }
+    if (inZone()) park();
+    else { mode = "walk"; pickTarget(); speak(["휴~ 다시 산책!", "呼～繼續散步！", "Phew~ back to my walk!"]); }
+  }
+  function park() {
+    mode = "park"; x = PARK.x(); y = PARK.y(); dir = 1;
+    store.set(KEY_PARK, "1");
+    clearBabies();
+    speak(["여기서 얌전히 기다릴게! 누르면 다시 출발~", "我在這裡乖乖等！點我就再出發～", "I'll wait here! Tap me to go again~"], 3400);
+    if (reduce) place();
+  }
+  function unpark() {
+    store.set(KEY_PARK, "0");
+    mode = "walk"; pickTarget();
+    speak(["다시 산책 가자~!", "再去散步囉～！", "Let's go for a walk again~!"]);
   }
 
   function place() {
@@ -190,8 +264,9 @@
     // 停在卡片上時跟著頁面捲動
     const ds = scrollY - lastScroll;
     lastScroll = scrollY;
-    if (ds && (mode !== "walk" || perched)) { y -= ds; ty -= ds; if (y < minY() - 10 || y > maxY() + 10) { y = clamp(y, minY(), maxY()); mode = "walk"; pickTarget(); } }
+    if (ds && (mode === "rest" || mode === "sleep" || (mode === "walk" && perched))) { y -= ds; ty -= ds; if (y < minY() - 10 || y > maxY() + 10) { y = clamp(y, minY(), maxY()); mode = "walk"; pickTarget(); } }
     if (mode === "sleep" && fever) mode = "walk";
+    if (mode === "park" && fever) feverUntil = 0;
     if (mode === "rest" && (now > restUntil || fever)) { mode = "walk"; pickTarget(); }
     if (mode === "walk") {
       const sp = (mobile() ? 52 : 64) * (fever ? 6 : now < boostUntil ? 3.5 : 1);
@@ -209,6 +284,7 @@
     }
     if (mode === "sleep" && now > restUntil) { mode = "walk"; pickTarget(); }
     el.classList.toggle("walking", mode === "walk");
+    el.classList.toggle("parked", mode === "park");
     el.classList.toggle("sleeping", mode === "sleep");
     el.classList.toggle("fever", fever);
     el.style.setProperty("--step", fever || now < boostUntil ? ".15s" : ".4s");
@@ -246,6 +322,8 @@
 
   function tap() {
     const now = Date.now();
+    if (mode === "park") { el.classList.remove("jump"); void el.offsetWidth; el.classList.add("jump"); burst(4); unpark(); return; }
+    if (mode === "held") return;
     if (mode === "sleep") {
       mode = "rest"; restUntil = now + 2500;
       speak(["으앙… 예나 자는 중이었어", "嗚…人家在睡覺耶", "Mmh… I was sleeping"], 3000);
@@ -309,7 +387,7 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest(".logo") && tapCount("logo", 3)) {
       e.preventDefault();
-      pop("point", ["찾았다! 거기 지구미!", "找到你了！就是你，지구미！", "Found you, Jigumi!"], "side");
+      pop("sing", ["찾았다! 거기 지구미!", "找到你了！就是你，지구미！", "Found you, Jigumi!"], "side");
       burst(8, "heart", e.target.closest(".logo"));
     }
     if (e.target.closest(".hero h1") && tapCount("hero", 5, 2000)) {
@@ -344,5 +422,5 @@
     if (store.get(KEY_OFF) !== "1") make();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  addEventListener("resize", () => { if (el) { x = clamp(x, 6, innerWidth - SIZE() - 6); y = clamp(y, minY(), maxY()); pickTarget(); } });
+  addEventListener("resize", () => { if (el && mode === "park") { x = PARK.x(); y = PARK.y(); return; } if (el) { x = clamp(x, 6, innerWidth - SIZE() - 6); y = clamp(y, minY(), maxY()); pickTarget(); } });
 })();

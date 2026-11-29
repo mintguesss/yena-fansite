@@ -240,6 +240,7 @@
 
   /* ---------- 頁面 ---------- */
   const EGGS = [
+    ["長按小鴨 5 秒可以把牠抓起來，丟到左上角牠就會乖乖待著，點一下再出發", "Hold the duck for 5 s to pick it up; drop it top-left to park it, tap to set it free", "오리를 5초 누르면 잡을 수 있어요. 왼쪽 위에 두면 얌전히 기다리고, 누르면 다시 출발"],
     ["連點小鴨 5 下", "Tap the duck 5 times fast", "오리를 5번 연속 탭"],
     ["連點左上角的 LOGO 3 下", "Tap the logo 3 times", "왼쪽 위 로고를 3번 탭"],
     ["在首頁連點大大的「YENA」5 下", "Tap the big YENA on the home page 5 times", "홈의 큰 YENA를 5번 탭"],

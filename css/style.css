@@ -1035,3 +1035,52 @@ body[data-special="bday"] .hero-badge, body[data-special="solo"] .hero-badge, bo
 .stamp { overflow: hidden; min-height: 0; }
 .stamp .ic { width: 62%; height: auto; aspect-ratio: 1; }
 .stamp.on svg { height: auto; aspect-ratio: 1; }
+
+/* ===== v13 YENA 貼紙卡片、抓小鴨、停車區 ===== */
+.yena-pop { --W: min(60vw, 256px); gap: 0; }
+.yena-pop.bottom { flex-direction: column; align-items: center; }
+.yena-pop.side { flex-direction: column; align-items: flex-end; right: 10px; bottom: 16vh; }
+.yena-pop.side.in { transform: none; }
+.yena-pop.side .yp-say { margin: 0 0 -6px; margin-right: 0; order: -1; }
+.yena-pop.bottom .yp-say { order: -1; margin: 0 0 -4px; }
+.yp-say { position: relative; z-index: 2; }
+.yp-card {
+  position: relative; width: var(--W); height: calc(var(--W) * .72); margin-top: calc(var(--W) * .32);
+  border: 3px solid var(--ink); border-radius: 26px; box-shadow: 5px 5px 0 var(--ink);
+  background: repeating-conic-gradient(#ff8fbf 0 25%, #ffb3d1 0 50%) 0 0 / 28px 28px;
+}
+.yena-pop.side .yp-card { transform: rotate(-4deg); }
+.yp-img { position: absolute; left: 50%; bottom: 0; width: var(--W); height: var(--W); transform: translateX(-50%); image-rendering: auto; border-radius: 0 0 23px 23px; pointer-events: none; }
+.yp-deco { position: absolute; z-index: 1; animation: yp-twinkle 1.6s ease-in-out infinite alternate; }
+.yp-deco .ic { width: 34px; height: 34px; }
+.yp-deco.a { left: -14px; top: -16px; }
+.yp-deco.b { right: -12px; top: 18%; animation-delay: .5s; }
+@keyframes yp-twinkle { from { transform: scale(.85) rotate(-8deg); } to { transform: scale(1.1) rotate(8deg); } }
+.yena-pop.k-pout .yp-card, .yena-pop.k-cat .yp-card { height: var(--W); margin-top: 0; overflow: hidden; background: #fff; }
+.yena-pop.k-pout .yp-img, .yena-pop.k-cat .yp-img { border-radius: 0; object-fit: cover; }
+.yena-pop.k-pout .yp-card::after, .yena-pop.k-cat .yp-card::after { content: ""; position: absolute; inset: 0; border-radius: 23px; box-shadow: inset 0 0 0 6px #fff; pointer-events: none; }
+.yena-pop.k-pout .yp-deco, .yena-pop.k-cat .yp-deco { z-index: 3; }
+.yena-pop.k-pout .yp-card { overflow: visible; } .yena-pop.k-pout .yp-img { border-radius: 23px; }
+.yena-pop.k-cat .yp-card { overflow: visible; } .yena-pop.k-cat .yp-img { border-radius: 23px; }
+
+.walk-duck { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.walk-duck::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none; opacity: 0; --p: 0%; background: conic-gradient(var(--accent) var(--p), transparent 0); -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%); mask: radial-gradient(circle, transparent 58%, #000 60%); }
+@property --p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.walk-duck.charging::before { opacity: 1; animation: wd-charge 5s linear forwards; }
+@keyframes wd-charge { to { --p: 100%; } }
+.walk-duck.held { z-index: 60; cursor: grabbing; }
+.walk-duck.held .wd-body { animation: wd-dangle .45s ease-in-out infinite alternate; transform-origin: 50% 10%; }
+.walk-duck.held .wd-foot { animation: wd-kick .25s ease-in-out infinite alternate; }
+@keyframes wd-dangle { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes wd-kick { to { transform: translateY(-3px) rotate(20deg); } }
+.walk-duck.parked .wd-body { animation: wd-rest 2.4s ease-in-out infinite alternate; }
+@keyframes wd-rest { from { transform: translateY(0) scale(1, 1); } to { transform: translateY(1px) scale(1.03, .97); } }
+.duck-park-zone {
+  position: fixed; left: 4px; top: 60px; z-index: 58; width: 136px; height: 136px; border-radius: 50%;
+  border: 3px dashed var(--accent); background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; pointer-events: none;
+  font-weight: 800; font-size: .78rem; color: var(--accent-deep); animation: zone-in .25s ease-out; transition: transform .15s, background .15s;
+}
+.duck-park-zone .ic { width: 34px; height: 34px; }
+.duck-park-zone.hot { transform: scale(1.12); background: var(--accent-soft); border-style: solid; }
+@keyframes zone-in { from { transform: scale(.6); opacity: 0; } }.yp-card { background: repeating-conic-gradient(#ffe4ef 0 25%, #fff6fa 0 50%) 0 0 / 28px 28px; }
