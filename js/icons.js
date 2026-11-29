@@ -49,6 +49,8 @@
     cup: `<path d="M6 12h16v7.5a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z" fill="${B}"/><path d="M22 14.5h1.8a3 3 0 0 1 0 6H21.6" fill="none"/>${heart(14, 15.4, .8, P)}<path d="M11 4.5c-1 1.3 1 2.2 0 3.5M16 4.5c-1 1.3 1 2.2 0 3.5" fill="none" stroke-width="1.8"/>`,
     train: `<rect x="7" y="4.5" width="18" height="19" rx="5" fill="${S}"/><rect x="10" y="8" width="12" height="6" rx="1.5" fill="${W}"/><circle cx="11.5" cy="18.5" r="1.4" fill="${Y}" stroke-width="1.4"/><circle cx="20.5" cy="18.5" r="1.4" fill="${Y}" stroke-width="1.4"/><path d="M10.5 23.5l-3 4M21.5 23.5l3 4" fill="none"/>`,
     butterfly: `<path d="M16 15C12 6 4 5.5 4.5 11s5 6.5 11.5 4z" fill="${L}"/><path d="M16 15c4-9 12-9.5 11.5-4S21 17.5 16 15z" fill="${L}"/><path d="M16 15.5c-4 1-9.5 3-8 8s6.5 0 8-8zm0 0c4 1 9.5 3 8 8s-6.5 0-8-8z" fill="${P}"/><path d="M16 9v14M14 6.5l2 2.5 2-2.5" fill="none"/>`,
+    play: `<path d="M9 9.5h14a6.5 6.5 0 0 1 6.3 8.2l-1.4 5.6a3.5 3.5 0 0 1-6 1.5L19.5 22h-7l-2.4 2.8a3.5 3.5 0 0 1-6-1.5l-1.4-5.6A6.5 6.5 0 0 1 9 9.5z" fill="${L}"/><path d="M10.5 13.5v5M8 16h5" fill="none" stroke-width="2.4"/><circle cx="20.5" cy="14.5" r="1.7" fill="${P}" stroke-width="1.4"/><circle cx="23.8" cy="17.8" r="1.7" fill="${Y}" stroke-width="1.4"/>`,
+    lock: `<rect x="6.5" y="14" width="19" height="14" rx="3.5" fill="${Y}"/><path d="M10.5 14v-3.5a5.5 5.5 0 0 1 11 0V14" fill="none"/><circle cx="16" cy="20.5" r="2" fill="${K}" stroke="none"/>`,
   };
   const SVG = (k, v) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="none" stroke="${K}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${v}</g></svg>`;
   const sprite = `<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">${Object.entries(I).map(([k, v]) =>
@@ -69,7 +71,7 @@
     "📥": "download", "⬇": "download", "📤": "share", "⏰": "clock", "🕒": "clock", "⏳": "clock",
     "🛍": "goods", "🛒": "goods", "📈": "chart", "📊": "chart", "💬": "social", "✔": "check", "✅": "check", "⭕": "check",
     "❌": "cross", "🚫": "cross", "📣": "guide", "📢": "guide", "🗳": "vote", "🎓": "fans", "📖": "book", "📚": "book",
-    "📲": "phone", "📱": "phone", "🙋": "fans", "🏠": "home", "🏨": "home", "🌙": "moon", "☕": "cup", "🚇": "train", "🚂": "train", "🚌": "train", "🦋": "butterfly", "🎸": "music", "🎤": "music", "🩵": "heart", "♥": "heart", "☀": "sun", "▶": "play",
+    "📲": "phone", "📱": "phone", "🙋": "fans", "🏠": "home", "🎮": "play", "🔒": "lock", "🏨": "home", "🌙": "moon", "☕": "cup", "🚇": "train", "🚂": "train", "🚌": "train", "🦋": "butterfly", "🎸": "music", "🎤": "music", "🩵": "heart", "♥": "heart", "☀": "sun", "▶": "play",
   };
   delete MAP["▶"];
   const keys = Object.keys(MAP).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));

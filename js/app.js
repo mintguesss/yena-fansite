@@ -817,6 +817,9 @@
     </section>`;
   };
 
+  /* ---------- 小鴨遊樂場（js/fun.js） ---------- */
+  pages.play = () => `<section class="page container">${window.YENA_FUN ? window.YENA_FUN.page() : ""}</section>`;
+
   /* ---------- 應援指南 ---------- */
   pages.guide = () => `<section class="page container">
       <h1 class="page-title">📣 ${t("應援指南")}</h1>
@@ -1227,8 +1230,8 @@
      路由與事件
      ========================================================= */
   // 導覽列：「簡介」頁內用按鈕切簡介／成績（不下拉）；「粉絲」有下拉選單（原本的網址照樣能用）
-  const TITLES = { home: "首頁", profile: "簡介", records: "成績", music: "作品", schedule: "行程", news: "消息", social: "社群", gallery: "相簿", goods: "周邊", events: "應援活動", guide: "應援指南", fans: "粉絲專區" };
-  const NAV = [["profile", "簡介", ["profile", "records"], "tabs"], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans"]]];
+  const TITLES = { home: "首頁", profile: "簡介", records: "成績", music: "作品", schedule: "行程", news: "消息", social: "社群", gallery: "相簿", goods: "周邊", events: "應援活動", guide: "應援指南", fans: "粉絲專區", play: "小鴨遊樂場" };
+  const NAV = [["profile", "簡介", ["profile", "records"], "tabs"], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans", "play"]]];
   const groupOf = (r) => NAV.find((n) => (n[2] || [n[0]]).includes(r));
   const IC = (n) => (window.YENA_IC ? window.YENA_IC(n) : "");
   const navLink = (r, label, cls = "") => `<a href="#${r}"${cls ? ` class="${cls}"` : ""}>${IC(r)}<span>${label}</span></a>`;
@@ -1261,6 +1264,7 @@
     if (!keepScroll && (changed || !d)) window.scrollTo({ top: 0, behavior: "instant" });
     startCountdowns();
     if (route === "fans") updateFanDays();
+    if (route === "play" && window.YENA_FUN) window.YENA_FUN.mount({ albums: M.albums });
     if (d && !$("#modal").classList.contains("open") && !$("#lb").classList.contains("open")) openDetail(d, false);
   }
   let evRegistry = [];
