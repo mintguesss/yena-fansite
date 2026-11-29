@@ -1231,9 +1231,9 @@
   /* =========================================================
      路由與事件
      ========================================================= */
-  // 導覽列：8 個入口；「YENA」「粉絲」底下各有分頁（原本的網址照樣能用）
+  // 導覽列：「簡介」頁內用按鈕切簡介／成績（不下拉）；「粉絲」有下拉選單（原本的網址照樣能用）
   const TITLES = { home: "首頁", profile: "簡介", records: "成績", music: "作品", schedule: "行程", news: "消息", social: "社群", gallery: "相簿", goods: "周邊", events: "應援活動", guide: "應援指南", fans: "粉絲專區" };
-  const NAV = [["profile", "簡介"], ["records", "成績"], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans"]]];
+  const NAV = [["profile", "簡介", ["profile", "records"], "tabs"], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans"]]];
   const groupOf = (r) => NAV.find((n) => (n[2] || [n[0]]).includes(r));
   const BOTTOM = [["home", "🏠", "首頁"], ["schedule", "📅", "行程"], ["news", "📰", "消息"], ["gallery", "📸", "相簿"]];
   const subTabs = (route) => {
@@ -1369,7 +1369,7 @@
   /* ---------------- 外框 ---------------- */
   function renderShell() {
     document.documentElement.lang = { zh: "zh-Hant-TW", en: "en", ko: "ko" }[LANG];
-    $("#nav").innerHTML = `<a href="#home" class="nav-home">${t("首頁")}</a>` + NAV.map(([k, v, sub]) => sub
+    $("#nav").innerHTML = `<a href="#home" class="nav-home">${t("首頁")}</a>` + NAV.map(([k, v, sub, mode]) => sub && mode !== "tabs"
       ? `<div class="nav-group"><a href="#${k}" class="nav-top" aria-haspopup="true">${t(v)}<i class="caret" aria-hidden="true">▾</i></a><div class="nav-menu">${sub.map((r) => `<a href="#${r}" class="nav-sub">${t(TITLES[r])}</a>`).join("")}</div></div>`
       : `<a href="#${k}">${t(v)}</a>`).join("");
     $("#bottomBar").innerHTML = BOTTOM.map(([k, ic, lb]) => `<a href="#${k}" data-bb="${k}"><span>${ic}</span>${t(lb)}</a>`).join("") + `<button data-bb="more" id="moreBtn"><span>☰</span>${t("更多")}</button>`;
