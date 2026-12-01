@@ -1,5 +1,5 @@
 # 自動更新＋部署
-# - 每 4 小時抓一次新聞、作品、影片、獎項、音樂節目一位、照片、粉絲投稿
+# - 每小時抓一次新聞（GitHub 排程常延遲或跳過，排密一點比較穩）、作品、影片、獎項、音樂節目一位、照片、粉絲投稿
 # - push 到 main、手動執行、投稿被標上 approved 時也會立刻跑
 # - 資料有變化才 commit（data/auto.json），然後部署到 GitHub Pages
 name: Auto update & deploy
@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 */4 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
   issues:
     types: [labeled, unlabeled, edited, closed, reopened]
@@ -51,8 +51,11 @@ jobs:
             git config user.email "184753416+mintguesss@users.noreply.github.com"
             git add data
             git commit -m "Auto-update data"
-            git pull --rebase --quiet || true
-            git push
+            # GitHub 偶爾回 5xx／內部錯誤，重試 3 次；都失敗也照樣部署這次抓到的資料
+            for i in 1 2 3; do
+              git pull --rebase --quiet && git push && break
+              echo "push 失敗，第 $i 次，10 秒後重試"; sleep 10
+            done || true
           fi
 
       - name: 產生分享預覽頁
