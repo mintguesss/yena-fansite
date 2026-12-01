@@ -666,7 +666,11 @@ async function main() {
   await run("wiki.wins", async () => { const r = await musicShowWins(prev.winsCache); data.wins = r.wins; data.winsCache = r.cache; });
   await run("commons", async () => { data.commons = await commons(); });
   await run("bluesky", async () => { data.bsky = await bluesky(prev.bsky); });
-  await run("x", async () => { data.x = await xPhotos(prev.x); });
+  // X 對機房 IP 常回 429，6 小時試一次就好；失敗時保留上次的資料
+  if (!prev.xTried || Date.now() - new Date(prev.xTried) > 6 * 3600000) {
+    data.xTried = new Date().toISOString();
+    await run("x", async () => { data.x = await xPhotos(prev.x); });
+  }
   await run("community", async () => { data.community = await community(); });
 
   // og:image / 摘要：新聞（新的優先）＋人工資料裡的連結
