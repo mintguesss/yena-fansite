@@ -28,7 +28,7 @@ const YT_CHANNEL = "UCkrDEGNM3mqZXHk2MfnOjMw";
 const WIKI_PAGE = "Choi_Ye-na";
 const COMMONS_CAT = "Category:Choi_Ye-na";
 const NEWS_FEEDS = {
-  ko: { q: ["최예나", "최예나 출연", "최예나 라인업", "최예나 컴백", "최예나 방송", "최예나 팝업", "최예나 발탁"], mkt: "ko-KR", match: /최예나|예나|YENA/i },
+  ko: { q: ["최예나", "최예나 출연", "최예나 라인업", "최예나 컴백", "최예나 방송", "최예나 팝업", "최예나 발탁", "최예나 연말", "최예나 가요대제전"], mkt: "ko-KR", match: /최예나|예나|YENA/i },
   en: { q: ["Choi Yena", "YENA kpop", "Yena IZ*ONE"], mkt: "en-US", match: /yena|ye-na/i },
   zh: { q: "崔叡娜", mkt: "zh-TW", match: /崔叡娜|叡娜|YENA/i },
 };
@@ -481,7 +481,7 @@ async function translateTitles(list, cache) {
 
 /* 從新聞偵測行程：找「未來日期＋出演／發行等關鍵字」，標成待確認，附原文連結 */
 const EN_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-const EVENT_WORDS = /방송|팝업|오픈|열린다|진행|출연|출격|참석|합류|라인업|개최|컴백|발매|공개|팬미팅|팬사인회|콘서트|투어|공연|무대|시상식|어워즈|페스티벌|축제|perform|lineup|line-up|attend|comeback|release|fan ?meeting|concert|tour|festival|awards|出演|出席|陣容|回歸|發行|演唱會|見面會|頒獎/i;
+const EVENT_WORDS = /카운트다운|countdown|跨年|연말|방송|팝업|오픈|열린다|진행|출연|출격|참석|합류|라인업|개최|컴백|발매|공개|팬미팅|팬사인회|콘서트|투어|공연|무대|시상식|어워즈|페스티벌|축제|perform|lineup|line-up|attend|comeback|release|fan ?meeting|concert|tour|festival|awards|出演|出席|陣容|回歸|發行|演唱會|見面會|頒獎/i;
 // 爭議、八卦類新聞的日期通常不是行程
 const NOISE_WORDS = /표절|논란|해명|의혹|사과|루머|열애|controvers|plagiar|rumou?r|爭議|抄襲|道歉/i;
 const CAT_RULES = [
@@ -489,7 +489,7 @@ const CAT_RULES = [
   [/어워즈|시상식|awards|MAMA|AAA|MMA|頒獎/i, "award"],
   [/콘서트|투어|팬미팅|팬콘|concert|tour|fan ?meeting|演唱會|見面會/i, "concert"],
   [/뮤직뱅크|인기가요|음악중심|엠카운트다운|쇼챔피언|더쇼|music bank|inkigayo|music core|countdown/i, "show"],
-  [/축제|페스티벌|festival|가요대전|가요대축제|가요대제전/i, "concert"],
+  [/축제|페스티벌|festival|가요대전|가요대축제|가요대제전|카운트다운|countdown|跨年|연말 무대/i, "concert"],
   [/예능|라디오|방송|놀면 뭐하니|아는 형님|런닝맨|radio|variety|綜藝/i, "variety"],
   [/팝업|뮤즈|모델|콜라보|협업|pop-?up|collab/i, "etc"],
 ];
