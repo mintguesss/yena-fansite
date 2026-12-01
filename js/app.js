@@ -176,6 +176,14 @@
     const months = new Map();
     const seen = new Set();
     for (const n of M.news) {
+      // 畫報新聞：整篇照片自成一本
+      if (n.images && n.images.length >= 2 && !seen.has("p:" + n.url)) {
+        seen.add("p:" + n.url);
+        n.images.forEach((u) => seen.add(u));
+        al.push({ id: "ap" + hid(n.url), title: ntitle(n), date: n.date.slice(0, 10), cat: "pictorial", credit: n.source, url: n.url, auto: true,
+          images: n.images.map((u) => ({ u, th: u, cap: ntitle(n), link: n.url, src: n.source, date: n.date })) });
+        continue;
+      }
       if (!n.image || n.curated || seen.has(n.image)) continue;
       seen.add(n.image);
       const k = n.date.slice(0, 7);
@@ -185,6 +193,14 @@
     for (const [k, imgs] of months) {
       al.push({ id: "an" + k, title: t("{m} 新聞照片", { m: ym(+k.slice(0, 4), +k.slice(5)) }), date: imgs[0].date, cat: "news", credit: t("各家媒體"), url: "", images: imgs.slice(0, 80), auto: true });
     }
+    // IG／SNS 更新（Bluesky 粉絲帳號轉貼，原圖）
+    const bm = new Map();
+    for (const p of A.bsky || []) {
+      const k = p.date.slice(0, 7);
+      if (!bm.has(k)) bm.set(k, []);
+      for (const im of p.images) bm.get(k).push({ u: im.u, th: im.th, cap: im.alt || t("IG／SNS 更新"), link: p.url, src: `@${p.author}（Bluesky）`, date: p.date.slice(0, 10) });
+    }
+    for (const [k, imgs] of bm) al.push({ id: "ab" + k, title: t("{m} IG／SNS 更新", { m: ym(+k.slice(0, 4), +k.slice(5)) }), date: imgs[0].date, cat: "sns", credit: t("YENA IG（經 Bluesky 粉絲轉貼）"), url: "https://www.instagram.com/yena.jigumina/", images: imgs, auto: true });
     // 官方 YouTube
     const vm = new Map();
     for (const v of (A.youtube && A.youtube.videos) || []) {
@@ -902,24 +918,36 @@
 
   /* ---------- 相簿 ---------- */
   const galleryState = { cat: "all" };
-  // 粉絲投稿的 IG／X 貼文：用官方嵌入（不需要登入或金鑰）
-  function postsHtml() {
-    const posts = ((A.community && A.community.photos) || []).slice().sort(byNew).slice(0, 12);
-    const links = `<a class="btn ghost sm" href="https://www.instagram.com/yena.jigumina/" target="_blank" rel="noopener">📸 ${t("YENA 的 IG")} ↗</a><a class="btn ghost sm" href="https://www.instagram.com/explore/tags/yenacore/" target="_blank" rel="noopener">#yenacore ↗</a><a class="btn ghost sm" href="https://x.com/YENA_OFFICIAL" target="_blank" rel="noopener">YENA X ↗</a>${submitBtn("photo", t("投稿 IG／X 貼文"))}`;
-    const embed = (p) => p.kind === "ig"
-      ? `<iframe class="post-embed ig" src="https://www.instagram.com/p/${encodeURIComponent(p.code)}/embed/captioned/" loading="lazy" title="Instagram" allowtransparency="true"></iframe>`
-      : `<iframe class="post-embed x" src="https://platform.twitter.com/embed/Tweet.html?id=${encodeURIComponent(p.code)}&lang=${LANG === "zh" ? "zh-tw" : LANG}" loading="lazy" title="X"></iframe>`;
-    return `<section class="posts">
-      <h2 class="section-title" style="margin-top:6px">${t("IG／X 最新貼文")}</h2>
-      <p class="note" style="margin:-6px 0 10px">${t("Instagram 不開放自動抓取，這裡放粉絲投稿、經審核的 YENA 官方 IG 與 X 貼文。")}</p>
-      ${posts.length ? `<div class="post-row">${posts.map((p) => `<div class="post-item">${embed(p)}${p.caption ? `<p class="note">${esc(p.caption)}</p>` : ""}</div>`).join("")}</div>` : ""}
-      <div class="post-links">${links}</div>
-    </section>`;
+  const galCard = (g) => `<button class="card gal-card" data-album="${g.id}">
+        <div class="gal-thumb" data-imgbox>${img(g.images[0].th, g.title, { fb: g.images[0].fb || g.images[0].u })}<span class="gal-count">📷 ${g.images.length}</span></div>
+        <div class="gb"><span class="tag pink">${t(GCATS[g.cat])}</span> ${autoBadge(g)}<h4>${esc(g.title)}</h4><span class="note">${fmtDate(g.date)} · ${esc(g.credit)}</span></div>
+      </button>`;
+  // 瀑布流：第 i 張放第 (i % 欄數) 欄，閱讀順序就是時間順序
+  function masonry(root = app) {
+    root.querySelectorAll("[data-masonry]").forEach((box) => {
+      const items = box._items || (box._items = [...box.children].filter((e) => !e.classList.contains("m-col")));
+      const w = (box.closest(".page") || app).clientWidth || innerWidth;
+      const n = Math.max(1, Math.min(5, Math.floor((w + 18) / (innerWidth <= 640 ? 150 : 228))));
+      const vis = items.filter((e) => !e.classList.contains("clip-hide"));
+      const hid = items.filter((e) => e.classList.contains("clip-hide"));
+      const cols = Array.from({ length: n }, () => { const c = document.createElement("div"); c.className = "m-col"; return c; });
+      vis.forEach((e, i) => cols[i % n].appendChild(e));
+      box.replaceChildren(...cols, ...hid);
+    });
   }
+  let masonryT = 0;
+  addEventListener("resize", () => { clearTimeout(masonryT); masonryT = setTimeout(() => masonry(), 200); });
   pages.gallery = () => {
     const list = M.albums.filter((g) => galleryState.cat === "all" || g.cat === galleryState.cat).sort(byNew);
     const total = M.albums.reduce((n, g) => n + g.images.length, 0);
     const cats = Object.keys(GCATS).filter((k) => M.albums.some((g) => g.cat === k));
+    // 依年份分段；每段用瀑布流，但照時間由左到右、由上到下排
+    const groups = [];
+    for (const g of list) {
+      const y = galleryState.cat === "all" ? (g.date || "").slice(0, 4) : "";
+      if (!groups.length || groups[groups.length - 1].y !== y) groups.push({ y, items: [] });
+      groups[groups.length - 1].items.push(g);
+    }
     return `<section class="page container">
       <h1 class="page-title">📸 ${t("YENA 相簿")}</h1>
       <p class="page-sub">${t("{a} 本相簿、{n} 張照片。新聞照片與官方影片會自動更新；點開可下載、分享單張照片連結。", { a: M.albums.length, n: total })}</p>
@@ -927,15 +955,7 @@
         <button class="chip${galleryState.cat === "all" ? " active" : ""}" data-gcat="all">${t("全部")}</button>
         ${cats.map((k) => `<button class="chip${galleryState.cat === k ? " active" : ""}" data-gcat="${k}">${t(GCATS[k])}</button>`).join("")}
       </div>
-      ${postsHtml()}
-      <div class="gal-grid" data-clip="9">${list.map((g, i) => {
-        const y = (g.date || "").slice(0, 4);
-        const head = galleryState.cat === "all" && y && y !== ((list[i - 1] || {}).date || "").slice(0, 4) ? `<h3 class="gal-year">${y}</h3>` : "";
-        return head + `<button class="card gal-card" data-album="${g.id}">
-        <div class="gal-thumb" data-imgbox>${img(g.images[0].th, g.title, { fb: g.images[0].fb || g.images[0].u })}<span class="gal-count">📷 ${g.images.length}</span></div>
-        <div class="gb"><span class="tag pink">${t(GCATS[g.cat])}</span> ${autoBadge(g)}<h4>${esc(g.title)}</h4><span class="note">${fmtDate(g.date)} · ${esc(g.credit)}</span></div>
-      </button>`;
-      }).join("")}</div>
+      <div class="gal-years"${groups.length > 1 ? ' data-clip="1"' : ""}>${groups.map((gr, gi) => `<section class="gal-sec">${gr.y ? `<h3 class="gal-year">${gr.y}</h3>` : ""}<div class="gal-grid" data-masonry${gi === 0 ? ' data-clip="8"' : ""}>${gr.items.map(galCard).join("")}</div></section>`).join("")}</div>
       <p class="note-box" style="margin-top:20px">${t("照片版權屬原著作權人（所屬公司、媒體等）。人工相簿經 kpopping 整理，新聞照片取自各媒體報導，本站僅以連結方式顯示並標註來源；若有疑慮將立即移除。")}</p>
     </section>`;
   };
@@ -1271,6 +1291,7 @@
     evRegistry = [];
     app.innerHTML = subTabs(route) + pages[route]();
     applyClip();
+    masonry();
     document.title = route === "home" ? `${D.meta.siteName} | ${t("YENA 非官方粉絲站")}` : `${t(TITLES[route])} | ${D.meta.siteName}`;
     const g = groupOf(route);
     $$(".nav a").forEach((a) => {
@@ -1352,7 +1373,7 @@
       if (!was) { audio = new Audio(ds.preview); audio.play().catch(() => toast(t("無法播放試聽"))); audio.onended = stopAudio; el.classList.add("on"); el.textContent = "❚❚"; }
       return;
     }
-    if (ds.clipMore !== undefined) { $$(`[data-clip-id="${ds.clipMore}"] .clip-hide`).forEach((k) => k.classList.remove("clip-hide")); el.remove(); return; }
+    if (ds.clipMore !== undefined) { $$(`[data-clip-id="${ds.clipMore}"] .clip-hide`).forEach((k) => k.classList.remove("clip-hide")); el.remove(); masonry(); return; }
     if (ds.gcat) { galleryState.cat = ds.gcat; return render(true); }
     if (ds.ics) { const e = findEvent(ds.ics); if (e) downloadIcs([e], `yena-${e.date}.ics`); return; }
     if (ds.icsAll !== undefined) { const now = new Date(); downloadIcs(allEvents(yearsAround(now.getFullYear())).filter((e) => eventRange(e).end > now), "yena-schedule.ics"); return; }

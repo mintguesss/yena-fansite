@@ -164,6 +164,8 @@ Plain HTML / CSS / JavaScript — no build step or dependencies.
 | Official videos, subscribers | YouTube RSS | Auto |
 | Awards, music show wins | English Wikipedia | Auto |
 | CC-licensed photos | Wikimedia Commons | Auto |
+| YENA IG / SNS photos | Bluesky public API (a few fan accounts that repost originals, see `BSKY_ACCOUNTS`) | Auto |
+| Full pictorial sets | Photos in pictorial articles stored next to the cover image | Auto |
 | Fan submissions | GitHub Issues labeled `approved` | After review |
 | Schedule detected from news | Dates + words like "perform" / "airs" / "pop-up" / "comeback" in collected news (incl. Korean day-only dates, last 30 days to next 5 months, controversy news excluded), tagged "📰 From news" (unconfirmed) | Auto |
 | Video / feed title translation | Same MyMemory API (hashtags stripped) | Auto |

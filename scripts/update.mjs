@@ -75,7 +75,29 @@ async function loadManual() {
 }
 
 /* 讀網頁的 og 標籤（自動判斷 EUC-KR 等編碼） */
-async function fetchOg(url) {
+// 畫報新聞：把文章裡的照片都抓出來（去掉 logo、廣告、記者頭像等）
+const PICTORIAL_RE = /화보|pictorial|畫報|photoshoot|cover shoot|커버/i;
+const IMG_SKIP = /logo|icon|banner|[/_-]ad[s_/.-]|adv|btn|button|sprite|profile|reporter|byline|kakao|facebook|twitter|naver|google|common|blank|spacer|1x1|pixel|emoji|thumb_s|_s\.|\.gif|\.svg/i;
+function articleImages(html, base, cover) {
+  // 只留跟封面圖同一個資料夾的（文章照片通常放一起；相關新聞縮圖、頭像不會）
+  const dir = (u) => u.replace(/[?#].*$/, "").replace(/[^/]+$/, "");
+  const want = cover ? dir(cover) : "";
+  const out = [];
+  for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = m[0];
+    const src = (tag.match(/\b(?:data-src|data-original|data-lazy-src|src)=["']([^"']+)["']/i) || [])[1];
+    if (!src || src.startsWith("data:")) continue;
+    let u; try { u = https(new URL(decode(src), base).href); } catch { continue; }
+    if (IMG_SKIP.test(u) || !/\.(jpe?g|png|webp)(\?|$)|\/photo|\/image|\/news\/|\/data\//i.test(u)) continue;
+    const w = +(tag.match(/\bwidth=["']?(\d+)/i) || [])[1] || 0;
+    if (w && w < 300) continue;
+    if (want && dir(u) !== want) continue;
+    if (!out.includes(u)) out.push(u);
+  }
+  if (cover && out.length && !out.includes(cover)) out.unshift(cover);
+  return want ? out.slice(0, 16) : [];
+}
+async function fetchOg(url, wantImages = false) {
   const res = await get(url, { raw: true, timeout: 12000, headers: { Accept: "text/html" } });
   const buf = Buffer.from(await res.arrayBuffer()).subarray(0, 600000);
   let cs = (res.headers.get("content-type") || "").match(/charset=([\w-]+)/i)?.[1];
@@ -91,6 +113,7 @@ async function fetchOg(url) {
   if (image) { try { image = https(new URL(image, res.url).href); } catch { image = ""; } }
   return {
     image,
+    ...(wantImages ? { imgs: articleImages(html, res.url, image) } : {}),
     desc: (meta("og:description") || meta("description")).slice(0, 400),
     title: meta("og:title"),
     site: meta("og:site_name"),
@@ -395,6 +418,46 @@ async function musicShowWins(prevCache) {
   return { wins, cache };
 }
 
+/* Bluesky 公開 API（免金鑰）：粉絲帳號轉貼的 YENA IG／舞台照，原圖解析度。
+   只收「確定是轉貼乾淨照片」的帳號，避免新聞圖卡、粉絲繪圖、比較圖混進來；要加帳號改 BSKY_ACCOUNTS。 */
+const BSKY_ACCOUNTS = ["milkkr.bsky.social", "bo1908.bsky.social", "miegongzzu.bsky.social", "izoneupdates.bsky.social"];
+const BSKY_QUERIES = ["choi yena", "yena.jigumina", "#최예나", "#yena"];
+const BSKY_RE = /choi\s*ye-?na|최예나|yena\.jigumina|#yena\b|#예나|崔叡娜/i;
+const BSKY_KEEP = 300;
+async function bluesky(prev = []) {
+  const api = "https://api.bsky.app/xrpc/";
+  const posts = new Map();
+  const add = (p) => { if (p && p.uri && !posts.has(p.uri)) posts.set(p.uri, p); };
+  for (const q of BSKY_QUERIES) {
+    try { const j = await get(`${api}app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&limit=100&sort=latest`, { type: "json" }); (j.posts || []).forEach(add); } catch (e) { log("bsky search", q, e.message); }
+    await sleep(300);
+  }
+  for (const a of BSKY_ACCOUNTS) {
+    try { const j = await get(`${api}app.bsky.feed.getAuthorFeed?actor=${a}&limit=100&filter=posts_with_media`, { type: "json" }); (j.feed || []).filter((f) => !f.reason).forEach((f) => add(f.post)); } catch (e) { log("bsky feed", a, e.message); }
+    await sleep(300);
+  }
+  const out = [];
+  for (const p of posts.values()) {
+    if (!BSKY_ACCOUNTS.includes(p.author?.handle)) continue;
+    const text = (p.record?.text || "").normalize("NFKC");
+    if (!BSKY_RE.test(text)) continue;
+    const imgs = (p.embed?.images || p.embed?.media?.images || []).filter((i) => i.fullsize);
+    if (!imgs.length) continue;
+    const rkey = p.uri.split("/").pop();
+    out.push({
+      uri: p.uri, url: `https://bsky.app/profile/${p.author.handle}/post/${rkey}`, author: p.author.handle,
+      date: (p.record?.createdAt || p.indexedAt || "").slice(0, 19) + "Z", text: text.slice(0, 200),
+      images: imgs.map((i) => ({ u: i.fullsize, th: i.thumb, w: i.aspectRatio?.width || 0, h: i.aspectRatio?.height || 0, alt: (i.alt || "").slice(0, 120) })),
+    });
+  }
+  // 跟上次合併，舊的也留著（API 只回最近的）
+  const seen = new Set(out.map((x) => x.uri));
+  for (const x of prev || []) if (!seen.has(x.uri)) out.push(x);
+  out.sort((a, b) => (a.date < b.date ? 1 : -1));
+  log(`Bluesky：${out.length} 則貼文、${out.reduce((n, x) => n + x.images.length, 0)} 張照片`);
+  return out.slice(0, BSKY_KEEP);
+}
+
 async function commons() {
   const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=categorymembers&gcmtitle=${encodeURIComponent(COMMONS_CAT)}&gcmtype=file&gcmlimit=100&prop=imageinfo&iiprop=url|extmetadata|timestamp&iiurlwidth=900`;
   const j = await get(u, { type: "json", headers: { "Api-User-Agent": UA } });
@@ -427,7 +490,7 @@ async function community() {
   const headers = { Accept: "application/vnd.github+json" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const issues = await get(`https://api.github.com/repos/${REPO}/issues?labels=approved&state=all&per_page=100`, { type: "json", headers });
-  const out = { schedule: [], events: [], goods: [], photos: [] };
+  const out = { schedule: [], events: [], goods: [] };
   for (const is of issues) {
     if (is.pull_request) continue;
     const labels = is.labels.map((l) => l.name);
@@ -439,11 +502,6 @@ async function community() {
       out.schedule.push({ ...base, date, time: (pick("時間", "Time").match(/\d{1,2}:\d{2}/) || [""])[0], title: pick("標題", "Title") || is.title, category: (pick("分類", "Category").match(/\b(release|show|award|variety|concert|goods|live|etc)\b/) || ["", "etc"])[1], place: pick("地點", "Place"), note: pick("說明", "Note"), link: pick("連結", "Link") });
     } else if (labels.includes("fan-event") && date) {
       out.events.push({ ...base, date, end: (pick("結束", "End").match(/\d{4}-\d{2}-\d{2}/) || [""])[0], title: pick("活動名稱", "Title") || is.title, kind: pick("類型", "Type"), place: pick("地點", "Place"), host: pick("主辦", "Host"), note: pick("說明", "Note"), link: pick("連結", "Link"), image: pick("圖片", "Image").match(/https?:\/\/\S+?\.(?:jpe?g|png|webp|gif)/i)?.[0] || "" });
-    } else if (labels.includes("photo")) {
-      const link = pick("貼文連結", "Post link", "連結", "Link");
-      const ig = link.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|tv)\/([\w-]+)/i);
-      const x = link.match(/(?:x|twitter)\.com\/\w+\/status\/(\d+)/i);
-      if (ig || x) out.photos.push({ ...base, kind: ig ? "ig" : "x", code: ig ? ig[1] : x[1], url: link.match(/https?:\/\/\S+/)?.[0] || link, date: date || is.created_at.slice(0, 10), caption: pick("說明", "Note") });
     } else if (labels.includes("goods")) {
       out.goods.push({ ...base, name: pick("品名", "Name") || is.title, type: pick("類型", "Type"), status: (pick("狀態", "Status").match(/\b(preorder|onsale|upcoming|soldout|ended)\b/) || ["", "onsale"])[1], release: date, preorderEnd: (pick("截止", "Deadline").match(/\d{4}-\d{2}-\d{2}/) || [""])[0], note: pick("說明", "Note"), stores: (pick("購買連結", "Store").match(/https?:\/\/\S+/g) || []).map((u) => ({ name: new URL(u).hostname.replace(/^www\./, ""), url: u })), image: pick("圖片", "Image").match(/https?:\/\/\S+?\.(?:jpe?g|png|webp|gif)/i)?.[0] || "" });
     }
@@ -561,19 +619,24 @@ async function main() {
   await run("wiki.awards", async () => { data.awards = await wikiAwards(); });
   await run("wiki.wins", async () => { const r = await musicShowWins(prev.winsCache); data.wins = r.wins; data.winsCache = r.cache; });
   await run("commons", async () => { data.commons = await commons(); });
+  await run("bluesky", async () => { data.bsky = await bluesky(prev.bsky); });
   await run("community", async () => { data.community = await community(); });
 
   // og:image / 摘要：新聞（新的優先）＋人工資料裡的連結
   const og = { ...(prev.og || {}) };
   const want = [];
-  for (const lang of Object.keys(data.news || {})) for (const n of data.news[lang] || []) if (!og[n.url]) want.push(n.url);
+  const pictorial = new Set();
+  for (const lang of Object.keys(data.news || {})) for (const n of data.news[lang] || []) {
+    if (PICTORIAL_RE.test(n.title)) { pictorial.add(n.url); if (og[n.url] && !og[n.url].imgs && !og[n.url].failed) delete og[n.url]; }
+    if (!og[n.url]) want.push(n.url);
+  }
   for (const n of manual.news || []) if (n.url && !og[n.url]) want.push(n.url);
   for (const e of manual.schedule || []) if (e.link && !og[e.link]) want.push(e.link);
   for (const f of manual.feed || []) if (f.url && !og[f.url] && !/youtube\.com/.test(f.url)) want.push(f.url);
   await run("og", async () => {
     const list = [...new Set(want)].slice(0, OG_FETCH_LIMIT);
     await pool(list, 6, async (u) => {
-      try { og[u] = { ...(await fetchOg(u)), at: new Date().toISOString().slice(0, 10) }; }
+      try { og[u] = { ...(await fetchOg(u, pictorial.has(u))), at: new Date().toISOString().slice(0, 10) }; }
       catch (e) { og[u] = { image: "", desc: "", failed: true, at: new Date().toISOString().slice(0, 10) }; }
     });
     log(`og fetched ${list.length}, pending ${Math.max(0, new Set(want).size - list.length)}`);
@@ -581,7 +644,7 @@ async function main() {
   // 清掉 30 天前失敗的，下次重試
   for (const [u, v] of Object.entries(og)) if (v.failed && Date.now() - new Date(v.at) > 30 * 86400000) delete og[u];
   data.og = og;
-  for (const lang of Object.keys(data.news || {})) for (const n of data.news[lang]) { if (n.thumb && n.thumb.startsWith("/")) n.thumb = "https://www.bing.com" + n.thumb; const o = og[n.url]; if (o?.image) n.image = o.image; if (o?.desc && o.desc.length > (n.desc || "").length) n.desc = o.desc; }
+  for (const lang of Object.keys(data.news || {})) for (const n of data.news[lang]) { if (n.thumb && n.thumb.startsWith("/")) n.thumb = "https://www.bing.com" + n.thumb; const o = og[n.url]; if (o?.image) n.image = o.image; if (o?.imgs && o.imgs.length >= 2) n.images = o.imgs; if (o?.desc && o.desc.length > (n.desc || "").length) n.desc = o.desc; }
 
   await run("newsEvents", async () => { data.newsEvents = newsEvents(data.news); log(`從新聞偵測到 ${data.newsEvents.length} 個可能的行程`); });
 

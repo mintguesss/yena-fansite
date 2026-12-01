@@ -1104,3 +1104,15 @@ body[data-special="bday"] .hero-badge, body[data-special="solo"] .hero-badge, bo
 .post-embed.ig { height: 560px; }
 .post-embed.x { height: 520px; }
 .post-links { display: flex; gap: 8px; flex-wrap: wrap; }
+/* ===== v15 相簿：恢復瀑布流樣式，依時間由左到右排 ===== */
+.gal-grid { display: flex !important; gap: 18px; align-items: flex-start; }
+.gal-grid > .m-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.gal-grid .gal-card .gal-thumb { aspect-ratio: auto; }
+.gal-grid .gal-card .gal-thumb img { height: auto; object-fit: initial; min-height: 140px; max-height: none; }
+.gal-sec + .gal-sec { margin-top: 10px; }
+.gal-years > .clip-more, .gal-sec .clip-more { margin-top: 16px; }
+@media (max-width: 640px) {
+  .gal-grid { gap: 10px; }
+  .gal-grid > .m-col { gap: 10px; }
+  .gal-grid .gal-card .gal-thumb img { max-height: 240px; object-fit: cover; min-height: 100px; }
+}
