@@ -985,7 +985,7 @@
       <img class="main" src="${esc(p.u)}" ${p.fb ? `data-fb="${esc(p.fb)}"` : ""} alt="${esc(p.cap || g.title)}" referrerpolicy="no-referrer" onerror="__imgErr(this)">
       ${g.images.length > 1 ? `<button class="lb-btn lb-next" data-lb="1" aria-label="${t("下一張")}">›</button>` : ""}
       <div class="cap"><b>${esc(p.cap || g.title)}</b>（${lb.i + 1} / ${g.images.length}）· ${fmtDate(p.date || g.date)} · ${t("來源")}：${esc(p.src || g.credit)}
-        ${safeUrl(p.link) ? ` · <a href="${esc(p.link)}" target="_blank" rel="noopener">${p.video ? "YouTube" : p.news ? t("原文") : "kpopping"} ↗</a>` : ""}
+        ${safeUrl(p.link) ? ` · <a href="${esc(p.link)}" target="_blank" rel="noopener">${p.video ? "YouTube" : p.news ? t("原文") : /x\.com\//.test(p.link) ? "X" : /bsky\.app\//.test(p.link) ? "Bluesky" : /instagram\.com\//.test(p.link) ? "Instagram" : /kpopping\.com/.test(p.link) ? "kpopping" : t("來源")} ↗</a>` : ""}
         ${p.news ? ` · <a href="#news?d=n.${p.news}">${t("看新聞")}</a>` : ""}</div>
       ${g.images.length > 1 ? `<div class="lb-thumbs">${g.images.map((x, k) => `<img src="${esc(x.th)}" ${x.fb ? `data-fb="${esc(x.fb)}"` : ""} data-lbi="${k}" class="${k === lb.i ? "on" : ""}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="__imgErr(this)">`).join("")}</div>` : ""}`;
     el.classList.add("open");
