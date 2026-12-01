@@ -21,6 +21,7 @@ window.YENA_DATA = {
 
   /* ---------------- 跑馬燈 ---------------- */
   ticker: [
+    "🎉 12/31 臺北最HIGH新年城 2027 跨年晚會 YENA 登台！",
     "🏆 2026 MAMA AWARDS Best Dance Performance Female Solo〈Catch Catch〉",
     "🇹🇼 12/5–6 AAA 2026 高雄國家體育場 YENA 出演！",
     "🍒 J-POP REMAKE〈사쿠란보 Sakuranbo〉11/17 發行！",
@@ -124,6 +125,7 @@ window.YENA_DATA = {
      category: release | show | award | variety | concert | goods | live | etc
      time: 韓國時間（可留空 = 全天）                            */
   schedule: [
+    { date: "2026-12-31", time: "", title: "臺北最HIGH新年城－2027 跨年晚會", category: "concert", place: "台北 臺北市民廣場（市府前）", note: "12/1 台北市觀傳局公布卡司：A-Lin、YENA、盧廣仲、5566、八三夭、麋先生、戴愛玲等。出場時間待公布；可在台北市政府 YouTube、台北旅遊網 Facebook 看直播。", link: "https://ent.ltn.com.tw/news/breakingnews/5659181" },
     { date: "2027-01-15", time: "", title: "D AWARDS 2027 in PARIS（Day 1）", category: "award", place: "法國 巴黎 Plenitude Arena（前 La Défense Arena）", note: "10/7 公布的第 2 波陣容確定出演 1/15 第一天；YENA 同時入圍獎項。", link: "https://www.newdaily.co.kr/site/data/html/2026/10/07/2026100700247.html" },
     { date: "2026-12-05", time: "", title: "AAA 2026 Asia Artist Awards（12/5–6）", category: "award", place: "台灣 高雄國家體育場", note: "YENA 確定出演，實際出演日以主辦公告為準。門票已全數售完。", link: "https://asiaartistawards.com/" },
     { date: "2026-11-21", time: "", title: "MBC《놀면 뭐하니?》95 首爾歌謠祭：選曲與搭檔", category: "variety", place: "MBC", note: "搭檔確定為 주우재，舞台曲目為 투투〈일과 이분의 일〉；人氣之星獎投票至 11/25。本選舞台日期待公布。", link: "https://www.bing.com/news/search?q=%EC%B5%9C%EC%98%88%EB%82%98+%EB%86%80%EB%A9%B4+%EB%AD%90%ED%95%98%EB%8B%88" },

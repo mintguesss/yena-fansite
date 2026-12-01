@@ -46,7 +46,7 @@
   const ym = (y, m) => (LANG === "en" ? new Date(Date.UTC(y, m - 1, 1)).toLocaleString("en", { month: "long", year: "numeric", timeZone: "UTC" }) : t("{y} 年 {m} 月", { y, m }));
   const daysFrom = (a, b) => Math.round((kst(b) - kst(a)) / DAY);
   const verifiedTag = (v) => (v === false ? ` <span class="tag gray" title="${esc(t("資料尚未經官方來源確認"))}">${t("待確認")}</span>` : "");
-  const sortKey = (x) => x.iso || (x.date ? x.date + "T12:00:00+09:00" : "");
+  const sortKey = (x) => x.iso || (x.date ? (x.date.length === 7 ? x.date + "-01" : x.date) + "T12:00:00+09:00" : "");
   const byNew = (a, b) => (sortKey(a) < sortKey(b) ? 1 : -1);
   const ago = (iso) => {
     const m = Math.round((Date.now() - new Date(iso)) / 60000);
@@ -902,6 +902,20 @@
 
   /* ---------- 相簿 ---------- */
   const galleryState = { cat: "all" };
+  // 粉絲投稿的 IG／X 貼文：用官方嵌入（不需要登入或金鑰）
+  function postsHtml() {
+    const posts = ((A.community && A.community.photos) || []).slice().sort(byNew).slice(0, 12);
+    const links = `<a class="btn ghost sm" href="https://www.instagram.com/yena.jigumina/" target="_blank" rel="noopener">📸 ${t("YENA 的 IG")} ↗</a><a class="btn ghost sm" href="https://www.instagram.com/explore/tags/yenacore/" target="_blank" rel="noopener">#yenacore ↗</a><a class="btn ghost sm" href="https://x.com/YENA_OFFICIAL" target="_blank" rel="noopener">YENA X ↗</a>${submitBtn("photo", t("投稿 IG／X 貼文"))}`;
+    const embed = (p) => p.kind === "ig"
+      ? `<iframe class="post-embed ig" src="https://www.instagram.com/p/${encodeURIComponent(p.code)}/embed/captioned/" loading="lazy" title="Instagram" allowtransparency="true"></iframe>`
+      : `<iframe class="post-embed x" src="https://platform.twitter.com/embed/Tweet.html?id=${encodeURIComponent(p.code)}&lang=${LANG === "zh" ? "zh-tw" : LANG}" loading="lazy" title="X"></iframe>`;
+    return `<section class="posts">
+      <h2 class="section-title" style="margin-top:6px">${t("IG／X 最新貼文")}</h2>
+      <p class="note" style="margin:-6px 0 10px">${t("Instagram 不開放自動抓取，這裡放粉絲投稿、經審核的 YENA 官方 IG 與 X 貼文。")}</p>
+      ${posts.length ? `<div class="post-row">${posts.map((p) => `<div class="post-item">${embed(p)}${p.caption ? `<p class="note">${esc(p.caption)}</p>` : ""}</div>`).join("")}</div>` : ""}
+      <div class="post-links">${links}</div>
+    </section>`;
+  }
   pages.gallery = () => {
     const list = M.albums.filter((g) => galleryState.cat === "all" || g.cat === galleryState.cat).sort(byNew);
     const total = M.albums.reduce((n, g) => n + g.images.length, 0);
@@ -913,10 +927,15 @@
         <button class="chip${galleryState.cat === "all" ? " active" : ""}" data-gcat="all">${t("全部")}</button>
         ${cats.map((k) => `<button class="chip${galleryState.cat === k ? " active" : ""}" data-gcat="${k}">${t(GCATS[k])}</button>`).join("")}
       </div>
-      <div class="gal-grid" data-clip="8">${list.map((g) => `<button class="card gal-card" data-album="${g.id}">
+      ${postsHtml()}
+      <div class="gal-grid" data-clip="9">${list.map((g, i) => {
+        const y = (g.date || "").slice(0, 4);
+        const head = galleryState.cat === "all" && y && y !== ((list[i - 1] || {}).date || "").slice(0, 4) ? `<h3 class="gal-year">${y}</h3>` : "";
+        return head + `<button class="card gal-card" data-album="${g.id}">
         <div class="gal-thumb" data-imgbox>${img(g.images[0].th, g.title, { fb: g.images[0].fb || g.images[0].u })}<span class="gal-count">📷 ${g.images.length}</span></div>
         <div class="gb"><span class="tag pink">${t(GCATS[g.cat])}</span> ${autoBadge(g)}<h4>${esc(g.title)}</h4><span class="note">${fmtDate(g.date)} · ${esc(g.credit)}</span></div>
-      </button>`).join("")}</div>
+      </button>`;
+      }).join("")}</div>
       <p class="note-box" style="margin-top:20px">${t("照片版權屬原著作權人（所屬公司、媒體等）。人工相簿經 kpopping 整理，新聞照片取自各媒體報導，本站僅以連結方式顯示並標註來源；若有疑慮將立即移除。")}</p>
     </section>`;
   };

@@ -1084,3 +1084,23 @@ body[data-special="bday"] .hero-badge, body[data-special="solo"] .hero-badge, bo
 .duck-park-zone .ic { width: 34px; height: 34px; }
 .duck-park-zone.hot { transform: scale(1.12); background: var(--accent-soft); border-style: solid; }
 @keyframes zone-in { from { transform: scale(.6); opacity: 0; } }.yp-card { background: repeating-conic-gradient(#ffe4ef 0 25%, #fff6fa 0 50%) 0 0 / 28px 28px; }
+
+/* ===== v14 相簿依時間排列＋年份分隔、IG／X 貼文 ===== */
+.gal-grid { columns: auto !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; align-items: start; }
+.gal-grid .gal-card { margin-bottom: 0; }
+.gal-card .gal-thumb { aspect-ratio: 4 / 5; }
+.gal-card .gal-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; min-height: 0; max-height: none; }
+.gal-year { grid-column: 1 / -1; margin: 10px 0 -4px; font-family: var(--font-display, inherit); font-size: 1.5rem; color: var(--accent-deep); display: flex; align-items: center; gap: 12px; }
+.gal-year::after { content: ""; flex: 1; border-top: 2px dashed var(--line); }
+.gal-year:first-child { margin-top: 0; }
+@media (max-width: 640px) {
+  .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gal-year { font-size: 1.2rem; }
+}
+.posts { margin-bottom: 18px; }
+.post-row { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.post-item { flex: none; width: min(330px, 82vw); scroll-snap-align: start; }
+.post-embed { width: 100%; border: 2px solid var(--ink); border-radius: 16px; background: #fff; box-shadow: 3px 3px 0 var(--ink); }
+.post-embed.ig { height: 560px; }
+.post-embed.x { height: 520px; }
+.post-links { display: flex; gap: 8px; flex-wrap: wrap; }

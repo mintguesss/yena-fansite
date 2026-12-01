@@ -30,7 +30,7 @@ const COMMONS_CAT = "Category:Choi_Ye-na";
 const NEWS_FEEDS = {
   ko: { q: ["최예나", "최예나 출연", "최예나 라인업", "최예나 컴백", "최예나 방송", "최예나 팝업", "최예나 발탁", "최예나 연말", "최예나 가요대제전"], mkt: "ko-KR", match: /최예나|예나|YENA/i },
   en: { q: ["Choi Yena", "YENA kpop", "Yena IZ*ONE"], mkt: "en-US", match: /yena|ye-na/i },
-  zh: { q: "崔叡娜", mkt: "zh-TW", match: /崔叡娜|叡娜|YENA/i },
+  zh: { q: ["崔叡娜", "YENA 崔叡娜", "韓星 YENA", "YENA 跨年", "YENA 台灣"], mkt: "zh-TW", match: /崔叡娜|叡娜|YENA/i },
 };
 const MUSIC_SHOWS = ["The Show", "Show Champion", "M Countdown", "Music Bank", "Show! Music Core", "Inkigayo"];
 const FIRST_WIN_YEAR = 2022;
@@ -427,7 +427,7 @@ async function community() {
   const headers = { Accept: "application/vnd.github+json" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const issues = await get(`https://api.github.com/repos/${REPO}/issues?labels=approved&state=all&per_page=100`, { type: "json", headers });
-  const out = { schedule: [], events: [], goods: [] };
+  const out = { schedule: [], events: [], goods: [], photos: [] };
   for (const is of issues) {
     if (is.pull_request) continue;
     const labels = is.labels.map((l) => l.name);
@@ -439,6 +439,11 @@ async function community() {
       out.schedule.push({ ...base, date, time: (pick("時間", "Time").match(/\d{1,2}:\d{2}/) || [""])[0], title: pick("標題", "Title") || is.title, category: (pick("分類", "Category").match(/\b(release|show|award|variety|concert|goods|live|etc)\b/) || ["", "etc"])[1], place: pick("地點", "Place"), note: pick("說明", "Note"), link: pick("連結", "Link") });
     } else if (labels.includes("fan-event") && date) {
       out.events.push({ ...base, date, end: (pick("結束", "End").match(/\d{4}-\d{2}-\d{2}/) || [""])[0], title: pick("活動名稱", "Title") || is.title, kind: pick("類型", "Type"), place: pick("地點", "Place"), host: pick("主辦", "Host"), note: pick("說明", "Note"), link: pick("連結", "Link"), image: pick("圖片", "Image").match(/https?:\/\/\S+?\.(?:jpe?g|png|webp|gif)/i)?.[0] || "" });
+    } else if (labels.includes("photo")) {
+      const link = pick("貼文連結", "Post link", "連結", "Link");
+      const ig = link.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|tv)\/([\w-]+)/i);
+      const x = link.match(/(?:x|twitter)\.com\/\w+\/status\/(\d+)/i);
+      if (ig || x) out.photos.push({ ...base, kind: ig ? "ig" : "x", code: ig ? ig[1] : x[1], url: link.match(/https?:\/\/\S+/)?.[0] || link, date: date || is.created_at.slice(0, 10), caption: pick("說明", "Note") });
     } else if (labels.includes("goods")) {
       out.goods.push({ ...base, name: pick("品名", "Name") || is.title, type: pick("類型", "Type"), status: (pick("狀態", "Status").match(/\b(preorder|onsale|upcoming|soldout|ended)\b/) || ["", "onsale"])[1], release: date, preorderEnd: (pick("截止", "Deadline").match(/\d{4}-\d{2}-\d{2}/) || [""])[0], note: pick("說明", "Note"), stores: (pick("購買連結", "Store").match(/https?:\/\/\S+/g) || []).map((u) => ({ name: new URL(u).hostname.replace(/^www\./, ""), url: u })), image: pick("圖片", "Image").match(/https?:\/\/\S+?\.(?:jpe?g|png|webp|gif)/i)?.[0] || "" });
     }
@@ -485,6 +490,7 @@ const EVENT_WORDS = /카운트다운|countdown|跨年|연말|방송|팝업|오�
 // 爭議、八卦類新聞的日期通常不是行程
 const NOISE_WORDS = /표절|논란|해명|의혹|사과|루머|열애|controvers|plagiar|rumou?r|爭議|抄襲|道歉/i;
 const CAT_RULES = [
+  [/跨年|카운트다운|countdown|new year'?s eve|송년|제야/i, "concert"],
   [/컴백|발매|comeback|release|回歸|發行/i, "release"],
   [/어워즈|시상식|awards|MAMA|AAA|MMA|頒獎/i, "award"],
   [/콘서트|투어|팬미팅|팬콘|concert|tour|fan ?meeting|演唱會|見面會/i, "concert"],
@@ -516,7 +522,11 @@ function newsEvents(newsByLang) {
         const t = dayOnly(pub, +m[2], m[1]);
         if (t) { const x = new Date(t); dates.push([String(x.getUTCFullYear()), x.getUTCMonth() + 1, x.getUTCDate()]); }
       }
-      for (const [y0, mo, d] of dates) {
+      // 「台北跨年」「New Year's Eve」這類只說跨年、沒寫日期的 → 12/31
+      if (/跨年|new year'?s eve|송년|제야/i.test(text) && !dates.some(([, mo, d]) => mo === 12 && d === 31)) {
+        const m = pub.getUTCMonth() + 1;
+        if (m >= 10 || m === 1) dates.push([String(m === 1 ? pub.getUTCFullYear() - 1 : pub.getUTCFullYear()), 12, 31]);
+      }      for (const [y0, mo, d] of dates) {
         if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
         let y = +y0 || pub.getUTCFullYear();
         let when = Date.UTC(y, mo - 1, d);
