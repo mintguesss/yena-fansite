@@ -201,6 +201,14 @@
       for (const im of p.images) bm.get(k).push({ u: im.u, th: im.th, cap: im.alt || t("IG／SNS 更新"), link: p.url, src: `@${p.author}（Bluesky）`, date: p.date.slice(0, 10) });
     }
     for (const [k, imgs] of bm) al.push({ id: "ab" + k, title: t("{m} IG／SNS 更新", { m: ym(+k.slice(0, 4), +k.slice(5)) }), date: imgs[0].date, cat: "sns", credit: t("YENA IG（經 Bluesky 粉絲轉貼）"), url: "https://www.instagram.com/yena.jigumina/", images: imgs, auto: true });
+    // YENA 官方 X 的照片
+    const xm = new Map();
+    for (const p of A.x || []) {
+      const k = p.date.slice(0, 7);
+      if (!xm.has(k)) xm.set(k, []);
+      for (const im of p.images) xm.get(k).push({ u: im.u, th: im.th, cap: p.text || "YENA X", link: p.url, src: "@YENA_OFFICIAL", date: p.date.slice(0, 10) });
+    }
+    for (const [k, imgs] of xm) al.push({ id: "ax" + k, title: t("{m} 官方 X", { m: ym(+k.slice(0, 4), +k.slice(5)) }), date: imgs[0].date, cat: "sns", credit: t("YENA 官方 X"), url: "https://x.com/YENA_OFFICIAL", images: imgs, auto: true });
     // 官方 YouTube
     const vm = new Map();
     for (const v of (A.youtube && A.youtube.videos) || []) {

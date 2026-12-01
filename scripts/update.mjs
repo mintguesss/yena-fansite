@@ -475,6 +475,35 @@ async function bluesky(prev = []) {
   return out.slice(0, BSKY_KEEP);
 }
 
+/* YENA 官方 X 的照片：X 官方「嵌入時間軸」用的公開資料（免登入）。
+   這裡回的是 X 挑的精選貼文，不是最新的；每次抓到的都會累積保存。只收照片，不收影片縮圖。 */
+const X_USER = "YENA_OFFICIAL";
+async function xPhotos(prev = []) {
+  const html = await get(`https://syndication.twitter.com/srv/timeline-profile/screen-name/${X_USER}`, { headers: { Accept: "text/html" } });
+  const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
+  if (!m) throw new Error("no timeline data");
+  const entries = JSON.parse(m[1])?.props?.pageProps?.timeline?.entries || [];
+  const out = [];
+  for (const e of entries) {
+    const t = e.content?.tweet;
+    if (!t || t.user?.screen_name !== X_USER || t.retweeted_status) continue;
+    const photos = (t.extended_entities?.media || []).filter((x) => x.type === "photo");
+    if (!photos.length) continue;
+    const d = new Date(t.created_at);
+    out.push({
+      id: t.id_str, date: isNaN(d) ? "" : d.toISOString().slice(0, 19) + "Z",
+      url: `https://x.com/${X_USER}/status/${t.id_str}`,
+      text: decode(t.full_text || "").replace(/https:\/\/t\.co\/\S+/g, "").trim().slice(0, 200),
+      images: photos.map((x) => ({ u: x.media_url_https + "?name=large", th: x.media_url_https + "?name=small", w: x.original_info?.width || 0, h: x.original_info?.height || 0 })),
+    });
+  }
+  const seen = new Set(out.map((x) => x.id));
+  for (const x of prev || []) if (!seen.has(x.id)) out.push(x);
+  out.sort((a, b) => (a.date < b.date ? 1 : -1));
+  log(`X：${out.length} 則貼文、${out.reduce((n, x) => n + x.images.length, 0)} 張照片`);
+  return out.slice(0, 600);
+}
+
 async function commons() {
   const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=categorymembers&gcmtitle=${encodeURIComponent(COMMONS_CAT)}&gcmtype=file&gcmlimit=100&prop=imageinfo&iiprop=url|extmetadata|timestamp&iiurlwidth=900`;
   const j = await get(u, { type: "json", headers: { "Api-User-Agent": UA } });
@@ -637,6 +666,7 @@ async function main() {
   await run("wiki.wins", async () => { const r = await musicShowWins(prev.winsCache); data.wins = r.wins; data.winsCache = r.cache; });
   await run("commons", async () => { data.commons = await commons(); });
   await run("bluesky", async () => { data.bsky = await bluesky(prev.bsky); });
+  await run("x", async () => { data.x = await xPhotos(prev.x); });
   await run("community", async () => { data.community = await community(); });
 
   // og:image / 摘要：新聞（新的優先）＋人工資料裡的連結
