@@ -420,27 +420,43 @@ async function musicShowWins(prevCache) {
 
 /* Bluesky 公開 API（免金鑰）：粉絲帳號轉貼的 YENA IG／舞台照，原圖解析度。
    只收「確定是轉貼乾淨照片」的帳號，避免新聞圖卡、粉絲繪圖、比較圖混進來；要加帳號改 BSKY_ACCOUNTS。 */
-const BSKY_ACCOUNTS = ["milkkr.bsky.social", "bo1908.bsky.social", "miegongzzu.bsky.social", "izoneupdates.bsky.social"];
-const BSKY_QUERIES = ["choi yena", "yena.jigumina", "#최예나", "#yena"];
-const BSKY_RE = /choi\s*ye-?na|최예나|yena\.jigumina|#yena\b|#예나|崔叡娜/i;
-const BSKY_KEEP = 300;
+const BSKY_ACCOUNTS = [
+  "milkkr.bsky.social",       // IG 原圖轉貼（最常更新）
+  "bo1908.bsky.social",       // IG 轉貼
+  "kpop-girls.bsky.social",   // IG 自拍
+  "izoneupdates.bsky.social", // IG、簽售、演唱會
+  "izonenews.bsky.social",    // 音樂節目舞台照、預告照（多成員，靠關鍵字篩）
+  "cyngallery.bsky.social",   // YENA 專屬照片帳號（2024 以前的畫報、IG）
+  "miegongzzu.bsky.social",
+];
+const BSKY_QUERIES = ["choi yena", "yena", "최예나", "예나", "yena.jigumina", "#yena", "#최예나", "#예나"];
+const BSKY_RE = /choi\s*ye-?na|최예나|#?예나\b|\byena\b|崔叡娜|イェナ/i;
+const BSKY_KEEP = 800;
+// 排除影片連結截圖、榜單圖、粉絲繪圖／委託
+const BSKY_SKIP = /youtu\.be\/|youtube\.com\/|📈|🎥|hanteo|circle chart|#charts|spotify|ko-fi|commission|fan ?art|drawing|sticker|stylist/i;
 async function bluesky(prev = []) {
   const api = "https://api.bsky.app/xrpc/";
   const posts = new Map();
   const add = (p) => { if (p && p.uri && !posts.has(p.uri)) posts.set(p.uri, p); };
   for (const q of BSKY_QUERIES) {
-    try { const j = await get(`${api}app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&limit=100&sort=latest`, { type: "json" }); (j.posts || []).forEach(add); } catch (e) { log("bsky search", q, e.message); }
+    for (const sort of ["latest", "top"]) {
+      try { const j = await get(`${api}app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&limit=100&sort=${sort}`, { type: "json" }); (j.posts || []).forEach(add); } catch (e) { log("bsky search", q, e.message); }
+    }
     await sleep(300);
   }
   for (const a of BSKY_ACCOUNTS) {
     try { const j = await get(`${api}app.bsky.feed.getAuthorFeed?actor=${a}&limit=100&filter=posts_with_media`, { type: "json" }); (j.feed || []).filter((f) => !f.reason).forEach((f) => add(f.post)); } catch (e) { log("bsky feed", a, e.message); }
+    // 在這個帳號裡搜 yena／예나，連舊貼文也抓得到
+    for (const q of ["yena", "예나", "최예나"]) {
+      try { const j = await get(`${api}app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&author=${a}&limit=100&sort=latest`, { type: "json" }); (j.posts || []).forEach(add); } catch (e) { log("bsky author search", a, q, e.message); }
+    }
     await sleep(300);
   }
   const out = [];
   for (const p of posts.values()) {
     if (!BSKY_ACCOUNTS.includes(p.author?.handle)) continue;
     const text = (p.record?.text || "").normalize("NFKC");
-    if (!BSKY_RE.test(text)) continue;
+    if (!BSKY_RE.test(text) || BSKY_SKIP.test(text)) continue;
     const imgs = (p.embed?.images || p.embed?.media?.images || []).filter((i) => i.fullsize);
     if (!imgs.length) continue;
     const rkey = p.uri.split("/").pop();
@@ -452,7 +468,8 @@ async function bluesky(prev = []) {
   }
   // 跟上次合併，舊的也留著（API 只回最近的）
   const seen = new Set(out.map((x) => x.uri));
-  for (const x of prev || []) if (!seen.has(x.uri)) out.push(x);
+  // 名單外或被排除的舊資料一併清掉
+  for (const x of prev || []) if (!seen.has(x.uri) && BSKY_ACCOUNTS.includes(x.author) && !BSKY_SKIP.test(x.text || "")) out.push(x);
   out.sort((a, b) => (a.date < b.date ? 1 : -1));
   log(`Bluesky：${out.length} 則貼文、${out.reduce((n, x) => n + x.images.length, 0)} 張照片`);
   return out.slice(0, BSKY_KEEP);
