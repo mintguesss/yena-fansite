@@ -563,8 +563,10 @@
         </div>
         <div class="collage">
           ${(D.heroPhotos || []).map(([a, i]) => {
-            const g = M.albums[a];
-            return `<figure class="polaroid" data-photo="${g.id},${i}" style="margin:0">${img(g.images[i].th, g.title, { fb: g.images[i].u })}<figcaption>${esc(g.title.replace(/^[^\w가-힣一-鿿]+/, "").slice(0, 14))}</figcaption></figure>`;
+            // a：相簿 id（如 ax2026-12＝12 月官方 X）或相簿名稱開頭；舊寫法的數字序號也還能用
+            const g = typeof a === "number" ? M.albums[a] : M.albums.find((x) => x.id === a) || M.albums.find((x) => x.title.startsWith(a));
+            if (!g || !g.images[i]) return "";
+            return `<figure class="polaroid" data-photo="${g.id},${i}" style="margin:0">${img(g.images[i].th, g.title, { fb: g.images[i].u })}<figcaption>${esc(((c) => (c.length > 16 ? c.slice(0, 16).replace(/\s+\S*$/, "") : c))(g.title.replace(/^[^\w가-힣一-鿿]+/, "")))}</figcaption></figure>`;
           }).join("")}
           ${duck()}
           <span class="sticker" style="top:-6px;left:2%">💖</span>
