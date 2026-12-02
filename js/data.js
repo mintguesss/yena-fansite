@@ -292,6 +292,10 @@ window.YENA_DATA = {
      照片版權屬原著作權人，本站以連結方式顯示並標註來源                       */
   gallery: [
     {
+      title: "12/1 Instagram 更新", date: "2026-12-01", cat: "sns", credit: "YENA Instagram", url: kpPost("261201-yena-instagram-update"),
+      images: ["q0q3f3-0", "84tcnu-1", "tz0pi1-2", "gzrlco-3", "ghplm3-4", "lgjorq-5", "acmg7a-6", "7v3mso-7"].map((k) => kp(`2026/12/1796158564002-${k}.jpg`)),
+    },
+    {
       title: "2026 MMA 紅毯＆舞台", date: "2026-11-14", cat: "award", credit: "Melon 官方 X", url: kpPost("261114-melon-twitter-update-with-yena-mma-2026-red-carpet-d1-performance"),
       images: ["2026/11/1794646026421-3vtm77-0.jpg", "2026/11/1794656116873-ymmco4-0.jpg", "2026/11/1794736533937-r43xzd-0.jpg", "2026/11/1794736533937-mig27b-1.jpg", "2026/11/1794736533937-m3vw61-2.jpg", "2026/11/1794736533937-bdlzfb-3.jpg", "2026/11/1794736533937-s2fnl7-4.jpg", "2026/11/1794736533937-s5ti03-5.jpg", "2026/11/1795022476563-fg5gb2-0.jpg", "2026/11/1794549632550-aq5fm4-0.jpg", "2026/11/1793707644751-eb5xnp-0.jpg"].map(kp),
     },

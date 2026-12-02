@@ -1041,7 +1041,7 @@
         <button class="chip${galleryState.cat === "all" ? " active" : ""}" data-gcat="all">${t("全部")}</button>
         ${cats.map((k) => `<button class="chip${galleryState.cat === k ? " active" : ""}" data-gcat="${k}">${t(GCATS[k])}</button>`).join("")}
       </div>
-      <div class="gal-years">${groups.map((gr) => `<section class="gal-sec">${gr.y ? `<h3 class="gal-year">${gr.y} <small class="note">${t("{n} 本", { n: gr.items.length })}</small></h3>` : ""}<div class="gal-grid" data-masonry data-gclip>${gr.items.map(galCard).join("")}</div></section>`).join("")}</div>
+      <div class="gal-years">${groups.map((gr) => `<section class="gal-sec">${gr.y ? `<h3 class="gal-year">${gr.y}</h3>` : ""}<div class="gal-grid" data-masonry${gr.y && gr.y !== String(new Date().getFullYear()) ? " data-gclip" : ""}>${gr.items.map(galCard).join("")}</div></section>`).join("")}</div>
       <p class="note-box" style="margin-top:20px">${t("照片版權屬原著作權人（所屬公司、媒體等）。人工相簿經 kpopping 整理，新聞照片取自各媒體報導，本站僅以連結方式顯示並標註來源；若有疑慮將立即移除。")}</p>
     </section>`;
   };
