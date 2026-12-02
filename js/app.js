@@ -216,6 +216,10 @@
         continue;
       }
       if (!n.image || n.curated || seen.has(n.image)) continue;
+      // 只收確定是 YENA 的：標題以 YENA 開頭（主角是她），或圖說一開頭就是 YENA；
+      // 跨年卡司、頒獎典禮這類多人新聞的封面常是別人。預設頭像、logo 也不收
+      const yenaLead = /^\s*(\[[^\]]*\]\s*|【[^】]*】\s*)?(최예나|예나|YENA|崔叡娜|Choi Ye-?na)/i.test(n.title);
+      if (!(yenaLead || n.yimg === 2) || /default-user|placeholder|no[-_]?image|logo/i.test(n.image)) continue;
       seen.add(n.image);
       const k = n.date.slice(0, 7);
       if (!months.has(k)) months.set(k, []);
