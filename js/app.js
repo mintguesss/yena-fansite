@@ -159,7 +159,9 @@
     // 人工審核：js/data.js 的 newsHide（整則不顯示）、newsNoImg（配圖不是 YENA，不顯示圖）；網址片段比對
     const hit = (list, u) => (list || []).some((k) => k && (u || "").includes(k));
     const auto = Object.keys(NEWS_LANGS).flatMap((l) => ((A.news && A.news[l]) || []).filter((n) => !urls.has(n.url) && !hit(D.newsHide, n.url)).map((n) => {
-      const off = n.imgOff || hit(D.newsNoImg, n.url);
+      // 縮圖只放確定是 YENA 的：標題以 YENA 開頭，或圖說一開頭就是 YENA（跨年卡司、頒獎典禮等多人新聞的封面常是別人）
+      const yenaLead = /^\s*(\[[^\]]*\]\s*|【[^】]*】\s*)?(최예나|예나|YENA|崔叡娜|Choi Ye-?na)/i.test(n.title);
+      const off = n.imgOff || hit(D.newsNoImg, n.url) || !(yenaLead || n.imgYena === 2) || /default-user|placeholder|no[-_]?image|logo/i.test(n.image || "");
       return { id: "n" + hid(n.url), title: n.title, date: (n.date || "").slice(0, 10), iso: n.date, desc: n.desc, url: n.url, source: n.source, tags: [], image: off ? "" : abs(n.image) || abs(n.thumb) || "", fb: off ? "" : abs(n.thumb) || "", lang: l, yimg: off ? 0 : n.imgYena || 0 };
     }));
     // 標題機器翻譯（自動更新時用 MyMemory 翻好存在 auto.json 的 tr）
