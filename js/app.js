@@ -156,11 +156,42 @@
     const manual = D.news.map((n) => ({ id: "n" + hid(n.url || n.title), title: n.title, date: n.date, desc: n.summary, url: n.url, source: n.source, tags: n.tags || [], image: (og[n.url] && og[n.url].image) || "", lang: "zh", curated: true }));
     const urls = new Set(manual.map((n) => n.url));
     const abs = (u) => (u && u.startsWith("/") ? "https://www.bing.com" + u : safeUrl(u));
-    const auto = Object.keys(NEWS_LANGS).flatMap((l) => ((A.news && A.news[l]) || []).filter((n) => !urls.has(n.url)).map((n) => ({ id: "n" + hid(n.url), title: n.title, date: (n.date || "").slice(0, 10), iso: n.date, desc: n.desc, url: n.url, source: n.source, tags: [], image: abs(n.image) || abs(n.thumb) || "", fb: abs(n.thumb) || "", lang: l })));
+    // 人工審核：js/data.js 的 newsHide（整則不顯示）、newsNoImg（配圖不是 YENA，不顯示圖）；網址片段比對
+    const hit = (list, u) => (list || []).some((k) => k && (u || "").includes(k));
+    const auto = Object.keys(NEWS_LANGS).flatMap((l) => ((A.news && A.news[l]) || []).filter((n) => !urls.has(n.url) && !hit(D.newsHide, n.url)).map((n) => {
+      const off = n.imgOff || hit(D.newsNoImg, n.url);
+      return { id: "n" + hid(n.url), title: n.title, date: (n.date || "").slice(0, 10), iso: n.date, desc: n.desc, url: n.url, source: n.source, tags: [], image: off ? "" : abs(n.image) || abs(n.thumb) || "", fb: off ? "" : abs(n.thumb) || "", lang: l, yimg: off ? 0 : n.imgYena || 0 };
+    }));
     // 標題機器翻譯（自動更新時用 MyMemory 翻好存在 auto.json 的 tr）
     const tr = A.tr || {};
     for (const n of [...manual, ...auto]) n.tl = n.lang !== LANG && tr[n.title] && tr[n.title][LANG] ? tr[n.title][LANG] : "";
-    return [...manual, ...auto].sort(byNew);
+    M.newsAll = [...manual, ...auto].sort(byNew);
+    return storyGroups(M.newsAll);
+  }
+  /* 同一件事常有十幾家媒體報導：3 天內、標題用字很像的歸成一組，只顯示一則（有圖、YENA 在標題前面的優先），其他收在「相同報導」 */
+  const NAME_RE = /최예나|예나|yena|choi|ye-na|崔叡娜|叡娜/gi;
+  const grams = (s) => {
+    s = s.toLowerCase().replace(/\[[^\]]*\]|【[^】]*】/g, " ").replace(NAME_RE, " ");
+    const g = new Set();
+    for (const w of s.match(/[a-z0-9]+/g) || []) if (w.length > 1) g.add(w);
+    for (const run of s.match(/[\p{Script=Han}\p{Script=Hangul}]+/gu) || []) for (let i = 0; i < run.length - 1; i++) g.add(run.slice(i, i + 2));
+    return g;
+  };
+  const gsim = (a, b) => { let k = 0; for (const x of a) if (b.has(x)) k++; return k / Math.max(1, Math.min(a.size, b.size)); };
+  function storyGroups(list) {
+    const groups = [];
+    for (const n of list) {
+      const g = grams(n.title), tm = new Date(n.date).getTime();
+      const G = groups.find((G) => G.lang === n.lang && G.items.some((m) => Math.abs(m.tm - tm) < 3 * 864e5 && gsim(m.g, g) >= 0.3));
+      if (G) G.items.push({ n, g, tm }); else groups.push({ lang: n.lang, items: [{ n, g, tm }] });
+    }
+    const score = (n) => (n.curated ? 100 : 0) + (n.image ? 10 : 0) + (n.yimg || 0) * 4 -Math.min(9, Math.max(0, n.title.search(/최예나|예나|yena|ye-na|崔叡娜|叡娜/i)) / 4);
+    return groups.map((G) => {
+      const items = G.items.map((x) => x.n);
+      const rep = items.reduce((a, b) => (score(b) > score(a) ? b : a));
+      rep.dup = items.filter((x) => x !== rep);
+      return { rep, top: items[0] };
+    }).sort((a, b) => byNew(a.top, b.top)).map((x) => x.rep);
   }
   const ntitle = (n) => n.tl || n.title;
   // 影片標題與社群動態的翻譯（拿掉 #hashtag 後查表；與 scripts/update.mjs 的 trKey 相同）
@@ -394,6 +425,7 @@
       <p class="vt">${esc(v.title)}</p>${trOf(v.title) ? `<p class="vtr">🌐 ${esc(trOf(v.title))}</p>` : ""}<p class="note">${fmtDate(v.date)}${v.views ? ` · 👀 ${v.views.toLocaleString()}` : ""}</p>
     </button>`;
   const langTag = (l) => (l && l !== "zh" ? `<span class="tag gray">${NEWS_LANGS[l]}</span>` : "");
+  const dupTag = (n) => (n.dup && n.dup.length ? `<span class="tag gray">${t("另有 {n} 則相同報導", { n: n.dup.length })}</span>` : "");
   const newsItem = (n) => {
     const [y, m, d] = n.date.split("-");
     return `<div class="news-item clickable" data-open="n.${n.id}" tabindex="0" role="button">
@@ -401,7 +433,7 @@
       <div class="news-body">
         <h4>${esc(ntitle(n))}</h4>
         ${n.desc ? `<p class="clamp2">${esc(n.desc)}</p>` : ""}
-        <div class="news-meta">${n.curated ? `<span class="tag pink">${t("精選")}</span>` : ""}${langTag(n.lang)}${mtTag(n)}${n.tags.map((x) => `<span class="tag">#${esc(t(x))}</span>`).join("")}<span>${esc(n.source)}</span>${n.iso ? `<span>· ${ago(n.iso)}</span>` : ""}</div>
+        <div class="news-meta">${n.curated ? `<span class="tag pink">${t("精選")}</span>` : ""}${langTag(n.lang)}${mtTag(n)}${n.tags.map((x) => `<span class="tag">#${esc(t(x))}</span>`).join("")}<span>${esc(n.source)}</span>${n.iso ? `<span>· ${ago(n.iso)}</span>` : ""}${dupTag(n)}</div>
       </div>
       ${n.image ? `<div class="news-thumb" data-imgbox>${img(n.image, "", { fb: n.fb })}</div>` : ""}
     </div>`;
@@ -1089,10 +1121,11 @@
 
   const DETAIL = {
     n(id) {
-      const n = M.news.find((x) => x.id === id);
+      const n = (M.newsAll || M.news).find((x) => x.id === id);
       if (!n) return null;
       const re = keyRe(...n.title.split(/[\s,，、…·'"‘’“”]+/).filter((w) => w.length >= 4).slice(0, 4));
-      const rel = re ? newsMatching(re, n.id) : [];
+      const same = n.dup || [];
+      const rel = re ? newsMatching(re, n.id).filter((x) => !same.includes(x)) : [];
       return { title: ntitle(n), html: `
         ${heroImg(n.image, n.title, n.fb)}
         <div class="news-meta" style="margin-bottom:6px">${n.curated ? `<span class="tag pink">${t("精選")}</span>` : ""}${langTag(n.lang)}${n.tags.map((x) => `<span class="tag">#${esc(t(x))}</span>`).join("")}<span>${esc(n.source)} · ${fmtDate(n.date)}${n.iso ? ` (${ago(n.iso)})` : ""}</span></div>
@@ -1102,6 +1135,7 @@
         ${safeUrl(n.url) ? `<a class="btn" href="${esc(n.url)}" target="_blank" rel="noopener">📰 ${t("閱讀原文")} ↗</a>` : ""}
         ${n.lang !== LANG && safeUrl(n.url) ? ` <a class="btn ghost" href="https://translate.google.com/translate?sl=auto&tl=${{ zh: "zh-TW", en: "en", ko: "ko" }[LANG]}&u=${q(n.url)}" target="_blank" rel="noopener">🌐 ${t("翻譯原文")}</a>` : ""}
         <p class="note">${n.curated ? t("本站整理摘要，詳細內容請見原文。") : t("摘要與配圖由媒體提供，完整內容與版權屬原媒體所有。")}</p>
+        ${relatedNews(same, t("相同報導（{n}）", { n: same.length }))}
         ${relatedNews(rel)}` };
     },
     r(id) {

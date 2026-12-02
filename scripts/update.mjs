@@ -35,7 +35,8 @@ const NEWS_FEEDS = {
 const MUSIC_SHOWS = ["The Show", "Show Champion", "M Countdown", "Music Bank", "Show! Music Core", "Inkigayo"];
 const FIRST_WIN_YEAR = 2022;
 const KEEP_NEWS = 120;
-const OG_FETCH_LIMIT = 40;
+const YENA_NAME = /최예나|예나|yena|ye-na|崔叡娜|叡娜|イェナ/i;
+const OG_FETCH_LIMIT = +process.env.OG_LIMIT || 40;
 
 const log = (...a) => console.log("[update]", ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -97,6 +98,33 @@ function articleImages(html, base, cover) {
   if (cover && out.length && !out.includes(cover)) out.unshift(cover);
   return want ? out.slice(0, 16) : [];
 }
+/* 封面圖在文章裡的圖說（alt 或緊接的 figcaption）：用來判斷封面是不是 YENA。
+   例：台北跨年的新聞封面放的是盧廣仲，圖說會寫「盧廣仲…」。找不到圖說回空字串。 */
+function imageCaption(html, image) {
+  if (!image) return "";
+  const file = image.replace(/[?#].*$/, "").split("/").pop();
+  if (!file || file.length < 5) return "";
+  for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+    if (!m[0].includes(file)) continue;
+    const alt = decode((m[0].match(/\balt=["']([^"']*)["']/i) || [])[1] || "");
+    const after = html.slice(m.index, m.index + 1500);
+    const fig = (after.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/i) || after.match(/<(?:p|span|div)[^>]*class=["'][^"']*(?:caption|photo_?desc|img_?desc|pic_?txt)[^"']*["'][^>]*>([\s\S]*?)<\/(?:p|span|div)>/i) || [])[1] || "";
+    return strip(decode(fig || alt)).slice(0, 200);
+  }
+  return "";
+}
+// 圖說是不是在講別人：先去掉「사진=…／圖／…／提供／(…)」這類來源字樣；
+// 剩下的只是媒體、節目名或太短 → 看不出來，照常放圖；提到卡司／陣容（合照）也照常放
+const CAP_CREDIT = /(사진|圖|图|照片|photo|출처|source|영상)\s*[=:：／/|]\s*.*$|[（(【\[][^）)】\]]*[）)】\]]|제공|提供|캡처|캡쳐|翻攝自?|見出し画像|via\s.*$/gi;
+const CAP_MEDIA = /MBC|KBS|SBS|JTBC|tvN|Mnet|유튜브|youtube|인스타그램|instagram|채널|뉴스|news|엔터|entertainment|觀傳局|市政府|官網|旅遊網/i;
+const CAP_GROUP = /卡司|陣容|合照|lineup|line-up|라인업|출연진|단체/i;
+function capNotYena(cap) {
+  if (!cap || YENA_NAME.test(cap) || CAP_GROUP.test(cap)) return false;
+  const c = cap.replace(CAP_CREDIT, " ").replace(/[\s\p{P}\p{S}]+/gu, " ").trim();
+  if (c.length < 8) return false;
+  if (CAP_MEDIA.test(c) && c.length < 25) return false;
+  return true;
+}
 async function fetchOg(url, wantImages = false) {
   const res = await get(url, { raw: true, timeout: 12000, headers: { Accept: "text/html" } });
   const buf = Buffer.from(await res.arrayBuffer()).subarray(0, 600000);
@@ -113,6 +141,7 @@ async function fetchOg(url, wantImages = false) {
   if (image) { try { image = https(new URL(image, res.url).href); } catch { image = ""; } }
   return {
     image,
+    cap: imageCaption(html, image),
     ...(wantImages ? { imgs: articleImages(html, res.url, image) } : {}),
     desc: (meta("og:description") || meta("description")).slice(0, 400),
     title: meta("og:title"),
@@ -256,7 +285,8 @@ async function newsFor(lang, prev) {
       thumb: (() => { const u = tag(it, "News:Image"); return u.startsWith("/") ? "https://www.bing.com" + u : https(u); })(),
       lang,
     };
-  }).filter((n) => n.url && n.title && f.match.test(n.title + " " + n.desc));
+  // 標題裡要有 YENA 的名字（只有摘要提到的，多半是別人的新聞順帶一提）
+  }).filter((n) => n.url && n.title && f.match.test(n.title));
   const byUrl = new Map((prev || []).map((n) => [n.url, n]));
   const seenTitle = new Set((prev || []).map((n) => normTitle(n.title)));
   for (const n of items) {
@@ -273,7 +303,7 @@ async function newsFor(lang, prev) {
     const score = (x) => (x.image ? 2 : 0) + (/msn\.com/.test(x.url) ? 0 : 1);
     if (!o || score(n) > score(o)) best.set(k, n);
   }
-  return [...best.values()].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, KEEP_NEWS);
+  return [...best.values()].filter((n) => f.match.test(n.title)).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, KEEP_NEWS);
 }
 
 async function itunes(prev) {
@@ -660,6 +690,9 @@ async function main() {
 
   data.news = { ...(prev.news || {}) };
   await Promise.all(Object.keys(NEWS_FEEDS).map((lang) => run(`news.${lang}`, async () => { data.news[lang] = await newsFor(lang, prev.news?.[lang]); })));
+  // 人工審核：js/data.js 的 newsHide 列的網址（片段）整則拿掉
+  const hide = (manual.newsHide || []).filter(Boolean);
+  for (const lang of Object.keys(data.news)) data.news[lang] = (data.news[lang] || []).filter((n) => !hide.some((k) => n.url.includes(k)));
   await run("itunes", async () => { data.releases = await itunes(prev.releases); });
   await run("youtube", async () => { data.youtube = await youtube(prev.youtube); });
   await run("wiki.awards", async () => { data.awards = await wikiAwards(); });
@@ -677,7 +710,10 @@ async function main() {
   const og = { ...(prev.og || {}) };
   const want = [];
   const pictorial = new Set();
+  const recent = Date.now() - 14 * 864e5;
   for (const lang of Object.keys(data.news || {})) for (const n of data.news[lang] || []) {
+    // 舊的 og 資料沒有圖說：近兩週的新聞重抓一次
+    if (og[n.url] && og[n.url].cap === undefined && !og[n.url].failed && new Date(n.date) > recent) delete og[n.url];
     if (PICTORIAL_RE.test(n.title)) { pictorial.add(n.url); if (og[n.url] && !og[n.url].imgs && !og[n.url].failed) delete og[n.url]; }
     if (!og[n.url]) want.push(n.url);
   }
@@ -695,7 +731,18 @@ async function main() {
   // 清掉 30 天前失敗的，下次重試
   for (const [u, v] of Object.entries(og)) if (v.failed && Date.now() - new Date(v.at) > 30 * 86400000) delete og[u];
   data.og = og;
-  for (const lang of Object.keys(data.news || {})) for (const n of data.news[lang]) { if (n.thumb && n.thumb.startsWith("/")) n.thumb = "https://www.bing.com" + n.thumb; const o = og[n.url]; if (o?.image) n.image = o.image; if (o?.imgs && o.imgs.length >= 2) n.images = o.imgs; if (o?.desc && o.desc.length > (n.desc || "").length) n.desc = o.desc; }
+  for (const lang of Object.keys(data.news || {})) for (const n of data.news[lang]) {
+    if (n.thumb && n.thumb.startsWith("/")) n.thumb = "https://www.bing.com" + n.thumb;
+    const o = og[n.url];
+    if (o?.image) n.image = o.image;
+    if (o?.imgs && o.imgs.length >= 2) n.images = o.imgs;
+    if (o?.desc && o.desc.length > (n.desc || "").length) n.desc = o.desc;
+    // 封面圖說寫的是別人（沒提到 YENA）→ 網站上不放這張圖
+    if (capNotYena(o?.cap)) n.imgOff = true; else delete n.imgOff;
+    // 圖說一開頭就是 YENA＝2、有提到＝1：同一件事多家報導時，網站優先選這則當代表
+    const yc = o?.cap ? (YENA_NAME.test(o.cap.slice(0, 14)) ? 2 : YENA_NAME.test(o.cap) ? 1 : 0) : 0;
+    if (yc) n.imgYena = yc; else delete n.imgYena;
+  }
 
   await run("newsEvents", async () => { data.newsEvents = newsEvents(data.news); log(`從新聞偵測到 ${data.newsEvents.length} 個可能的行程`); });
 

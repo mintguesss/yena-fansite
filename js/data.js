@@ -154,6 +154,15 @@ window.YENA_DATA = {
     { md: "10-29", title: "🌹 IZ*ONE 出道紀念日", since: 2018, unit: "週年" },
   ],
 
+  /* ---------------- 自動新聞的人工審核 ----------------
+     填原文網址（或網址裡一段夠獨特的字），網站與自動更新都會套用：
+     - newsHide：整則不顯示（跟 YENA 無關、錯誤報導等）
+     - newsNoImg：新聞照常顯示，但封面照不是 YENA，不放圖 */
+  newsHide: [],
+  newsNoImg: [
+    "right-media.news/archives/248360", // 台北跨年：封面是 A-Lin
+  ],
+
   /* ---------------- 最新消息 News ---------------- */
   news: [
     { date: "2026-11-21", title: "2026 MAMA AWARDS 獲頒 Best Dance Performance Female Solo", summary: "在大阪京瓷巨蛋舉行的 MAMA 第二天，以〈Catch Catch〉拿下女子 Solo 最佳舞蹈表演獎，繼 TMA、MMA 後再添一座年末大獎。", tags: ["獎項"], source: "Herald Economy", url: "https://biz.heraldcorp.com/article/10944842" },
