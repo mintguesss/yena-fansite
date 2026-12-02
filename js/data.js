@@ -163,6 +163,9 @@ window.YENA_DATA = {
     "right-media.news/archives/248360", // 台北跨年：封面是 A-Lin
   ],
 
+  // 官方 X 相簿不收的圖（pbs.twimg.com/media/ 後面那串）；又扁又長的投票截圖會自動略過，這裡放漏網的
+  xSkip: ["HXIpN4GaAAEY4Yk", "HWpSgJ9bsAA7d0i", "HWFWwxxbEAAvsrU"],
+
   /* ---------------- 最新消息 News ---------------- */
   news: [
     { date: "2026-11-21", title: "2026 MAMA AWARDS 獲頒 Best Dance Performance Female Solo", summary: "在大阪京瓷巨蛋舉行的 MAMA 第二天，以〈Catch Catch〉拿下女子 Solo 最佳舞蹈表演獎，繼 TMA、MMA 後再添一座年末大獎。", tags: ["獎項"], source: "Herald Economy", url: "https://biz.heraldcorp.com/article/10944842" },

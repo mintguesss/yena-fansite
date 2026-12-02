@@ -534,10 +534,20 @@ async function xPhotos(prev = []) {
   return out.slice(0, 600);
 }
 
+/* Wikimedia Commons：主分類＋「Choi Ye-na in 2018」…各年份子分類（CC 授權照片）。
+   Commons 會限流，一個一個慢慢讀 */
 async function commons() {
-  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=categorymembers&gcmtitle=${encodeURIComponent(COMMONS_CAT)}&gcmtype=file&gcmlimit=100&prop=imageinfo&iiprop=url|extmetadata|timestamp&iiurlwidth=900`;
-  const j = await get(u, { type: "json", headers: { "Api-User-Agent": UA } });
-  return (j.query?.pages || []).map((p) => {
+  const cats = [COMMONS_CAT];
+  const sub = await get(`https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&list=categorymembers&cmtitle=${encodeURIComponent("Category:Choi_Ye-na_by_year")}&cmtype=subcat&cmlimit=50`, { type: "json", headers: { "Api-User-Agent": UA } });
+  for (const c of sub.query?.categorymembers || []) cats.push(c.title);
+  const pages = new Map();
+  for (const cat of cats) {
+    await sleep(1500);
+    const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=categorymembers&gcmtitle=${encodeURIComponent(cat)}&gcmtype=file&gcmlimit=200&prop=imageinfo&iiprop=url|extmetadata|timestamp&iiurlwidth=900`;
+    const j = await get(u, { type: "json", headers: { "Api-User-Agent": UA } });
+    for (const p of j.query?.pages || []) pages.set(p.title, p);
+  }
+  return [...pages.values()].map((p) => {
     const ii = p.imageinfo?.[0] || {};
     const md = ii.extmetadata || {};
     return {
@@ -549,7 +559,45 @@ async function commons() {
       artist: strip(md.Artist?.value || ""),
       license: strip(md.LicenseShortName?.value || ""),
     };
-  }).filter((p) => p.u);
+  }).filter((p) => p.u).sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+/* K-pop Fandom wiki 的「Yena (singer)/Gallery」：Produce 48、IZ*ONE 各專輯到 solo 的宣傳照、畫報、SNS。
+   日期用上傳日；少數晚很多才上傳的，用下面的實際發行日 */
+const FANDOM_DATES = { "Produce 48": "2018-06-15", "Color*IZ": "2018-10-29", "Suki to Iwasetai": "2019-02-06", "Heart*IZ": "2019-04-01", "Buenos Aires": "2019-06-26", "Vampire": "2019-09-25", "Bloom*IZ": "2020-02-17", "Oneiric Diary": "2020-06-15", "Twelve": "2020-10-21", "One-reeler / Act IV": "2020-12-07", "2023 Season's Greetings <Yena'S Fruit Store>": "2022-12-15", "2024 Season's Greetings <Tell,Re,Fa,Si>": "2023-12-01", "ˣ‿ˣ (SMiLEY)": "2022-01-17", "Smartphone": "2022-08-03", "Love War": "2023-01-16" };
+async function fandom() {
+  const API = "https://kpop.fandom.com/api.php";
+  const page = "Yena (singer)/Gallery";
+  const p = await get(`${API}?action=parse&format=json&formatversion=2&prop=wikitext&page=${encodeURIComponent(page)}`, { type: "json" });
+  const items = [];
+  let section = "";
+  for (const line of (p.parse?.wikitext || "").split("\n")) {
+    const h = line.match(/^==+\s*(.+?)\s*==+/);
+    if (h) { section = h[1]; continue; }
+    const m = line.match(/^([^|<{=\[][^|]*\.(?:png|jpe?g|webp))\s*\|(.*)$/i);
+    if (!m || /^(Miscellaneous|Merchandise)$/i.test(section)) continue;   // 專輯 logo、跟宣傳照重複的周邊不收
+    const cap = m[2].replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, "$1").replace(/\{\{small\|([^}]*)\}\}/g, "$1").replace(/'''?|<br\s*\/?>/g, " ").replace(/^\|/, "").replace(/\s+/g, " ").trim();
+    // 相簿名稱：去掉 (1)(2) 編號、(Spring ver.) 這類版本、引號
+    const album = cap.replace(/\s*\((\d+|[^)]*ver\.)\)/gi, "").replace(/["“”]/g, "").replace(/\s+/g, " ").trim();
+    items.push({ file: m[1].trim().replace(/_/g, " "), cap, album, section });
+  }
+  const info = {};
+  for (let i = 0; i < items.length; i += 50) {
+    const titles = items.slice(i, i + 50).map((x) => "File:" + x.file).join("|");
+    const r = await get(`${API}?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url|timestamp|size&iiurlwidth=500&titles=${encodeURIComponent(titles)}`, { type: "json" });
+    for (const pg of r.query?.pages || []) if (pg.imageinfo) info[pg.title.replace(/^File:/, "").replace(/_/g, " ")] = pg.imageinfo[0];
+    await sleep(800);
+  }
+  const up1 = (s) => s.replace(/^./, (c) => c.toUpperCase());
+  const out = [];
+  for (const x of items) {
+    const ii = info[up1(x.file)];
+    if (!ii?.url) continue;
+    const fixed = Object.entries(FANDOM_DATES).find(([k]) => x.album.replace(/["“”]/g, "") === k.replace(/["“”]/g, ""));
+    out.push({ u: ii.url, th: ii.thumburl || ii.url, w: ii.width, h: ii.height, cap: x.cap, album: x.album, section: x.section, date: fixed ? fixed[1] : (ii.timestamp || "").slice(0, 10) });
+  }
+  log(`Fandom：${out.length} 張`);
+  return out;
 }
 
 /* GitHub Issue Forms：### 欄位名稱\n\n內容 */
@@ -697,7 +745,11 @@ async function main() {
   await run("youtube", async () => { data.youtube = await youtube(prev.youtube); });
   await run("wiki.awards", async () => { data.awards = await wikiAwards(); });
   await run("wiki.wins", async () => { const r = await musicShowWins(prev.winsCache); data.wins = r.wins; data.winsCache = r.cache; });
-  await run("commons", async () => { data.commons = await commons(); });
+  // Commons、Fandom 的舊照片很少變動，一天讀一次就好（失敗或還沒到時間就沿用上次的）
+  const daily = (k) => !prev[k] || Date.now() - new Date(prev[k]) > 20 * 3600000;
+  Object.assign(data, { commons: prev.commons, fandom: prev.fandom, commonsAt: prev.commonsAt, fandomAt: prev.fandomAt });
+  if (daily("commonsAt") || (prev.commons || []).length < 5) await run("commons", async () => { data.commons = await commons(); data.commonsAt = new Date().toISOString(); });
+  if (daily("fandomAt") || !prev.fandom) await run("fandom", async () => { data.fandom = await fandom(); data.fandomAt = new Date().toISOString(); });
   await run("bluesky", async () => { data.bsky = await bluesky(prev.bsky); });
   // X 對機房 IP 常回 429，6 小時試一次就好；失敗時保留上次的資料
   if (!prev.xTried || Date.now() - new Date(prev.xTried) > 6 * 3600000) {

@@ -97,7 +97,7 @@
     soldout: { label: "已售完", cls: "gray" },
     ended: { label: "已結束", cls: "gray" },
   };
-  const GCATS = { award: "頒獎典禮", pictorial: "畫報", sns: "日常 SNS", stage: "舞台活動", throwback: "經典回顧", news: "新聞照片", video: "官方影片", cc: "CC 授權" };
+  const GCATS = { promo: "宣傳照", award: "頒獎典禮", pictorial: "畫報", sns: "日常 SNS", stage: "舞台活動", throwback: "經典回顧", news: "新聞照片", video: "官方影片", cc: "CC 授權" };
   const NEWS_LANGS = { zh: "中文", ko: "한국어", en: "English" };
 
   /* ---------------- SVG 圖示 ---------------- */
@@ -238,7 +238,7 @@
       const k = p.date.slice(0, 7);
       if (!xm.has(k)) xm.set(k, []);
       // 又扁又長的（寬/高 > 2）是投票教學截圖，不是照片
-      for (const im of p.images) if (!(im.w && im.h && im.w / im.h > 2)) xm.get(k).push({ u: im.u, th: im.th, cap: p.text || "YENA X", link: p.url, src: "@YENA_OFFICIAL", date: p.date.slice(0, 10) });
+      for (const im of p.images) if (!(im.w && im.h && im.w / im.h > 2) && !(D.xSkip || []).some((s) => im.u.includes(s))) xm.get(k).push({ u: im.u, th: im.th, cap: p.text || "YENA X", link: p.url, src: "@YENA_OFFICIAL", date: p.date.slice(0, 10) });
     }
     for (const [k, imgs] of xm) al.push({ id: "ax" + k, title: t("{m} 官方 X", { m: ym(+k.slice(0, 4), +k.slice(5)) }), date: imgs[0].date, cat: "sns", credit: t("YENA 官方 X"), url: "https://x.com/YENA_OFFICIAL", images: imgs, auto: true });
     // 官方 YouTube
@@ -249,9 +249,33 @@
       vm.get(k).push({ u: ytThumb(v, true), th: ytThumb(v), fb: ytFb(v), cap: v.title, link: `https://www.youtube.com/watch?v=${v.id}`, src: "YENA OFFICIAL", date: v.date.slice(0, 10), video: v.id });
     }
     for (const [k, imgs] of vm) al.push({ id: "ay" + k, title: t("{m} 官方 YouTube", { m: ym(+k.slice(0, 4), +k.slice(5)) }), date: imgs[0].date, cat: "video", credit: "YouTube @YENA_OFFICIAL", url: "https://www.youtube.com/@YENA_OFFICIAL", images: imgs, auto: true });
-    if (A.commons && A.commons.length) {
-      al.push({ id: "acc", title: "Wikimedia Commons", date: A.commons.map((c) => c.date).sort().pop() || "", cat: "cc", credit: "Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/Category:Choi_Ye-na", auto: true,
-        images: A.commons.map((c) => ({ u: c.u, th: c.u, cap: `${c.title} · © ${c.artist} · ${c.license}`, link: c.page, src: `${c.artist} (${c.license})`, cors: true })) });
+    // Wikimedia Commons（CC 授權）：一年一本
+    const cy = new Map();
+    for (const c of A.commons || []) { const y = (c.date || "").slice(0, 4); if (!y) continue; if (!cy.has(y)) cy.set(y, []); cy.get(y).push(c); }
+    for (const [y, list] of cy) {
+      list.sort((a, b) => (a.date < b.date ? 1 : -1));
+      al.push({ id: "acc" + y, title: t("{y} 年 CC 授權照片", { y }), date: list[0].date, cat: "cc", credit: "Wikimedia Commons", url: `https://commons.wikimedia.org/wiki/Category:Choi_Ye-na_in_${y}`, auto: true,
+        images: list.map((c) => ({ u: c.u, th: c.u, cap: `${c.title} · © ${c.artist} · ${c.license}`, link: c.page, src: `${c.artist} (${c.license})`, date: c.date, cors: true })) });
+    }
+    // K-pop Fandom wiki 整理的宣傳照、畫報、SNS：一個專輯／活動一本
+    const fm = new Map();
+    for (const f of A.fandom || []) { const k = f.section + "|" + f.album; if (!fm.has(k)) fm.set(k, []); fm.get(k).push(f); }
+    const FCAT = { Promotional: "promo", Pictorial: "pictorial", SNS: "sns" };
+    const FSUF = { Promotional: "宣傳照", Pictorial: "畫報", SNS: "SNS" };
+    // Fandom 的英文標題整理成好讀的名稱（出道紀念日、生日、個人照）
+    const fandomTitle = (a, sec) => {
+      a = a.replace(/Anniversarry/g, "Anniversary");
+      let m;
+      if ((m = a.match(/^(\d+) Days Debut Anniversary/i))) return t("出道 {n} 天紀念", { n: m[1] });
+      if ((m = a.match(/^(\d+)(?:st|nd|rd|th) Debut Anniversary/i))) return t("出道 {n} 週年", { n: m[1] });
+      if (/^Happy Birthday/i.test(a)) return t("生日應援照");
+      if ((m = a.match(/^Profile photo \((.+)\)$/i))) return `${m[1] === "Yue Hua Entertainment" ? "Yuehua" : m[1]} ${t("個人照")}`;
+      return `${a} ${t(FSUF[sec] || "")}`.trim();
+    };
+    for (const [k, list] of fm) {
+      const f = list[0];
+      al.push({ id: "af" + hid(k), title: fandomTitle(f.album, f.section), date: list.map((x) => x.date).sort()[0], cat: FCAT[f.section] || "throwback", credit: "K-pop Fandom wiki", url: "https://kpop.fandom.com/wiki/Yena_(singer)/Gallery", auto: true,
+        images: list.map((x) => ({ u: x.u, th: x.th, cap: x.cap, link: "https://kpop.fandom.com/wiki/Yena_(singer)/Gallery", src: "K-pop Fandom wiki", date: x.date })) });
     }
     return al;
   }
@@ -976,6 +1000,27 @@
       box.replaceChildren(...cols, ...hid);
     });
   }
+  // 相簿每個年份先顯示一頁，按「顯示更多」再多一頁（電腦、手機都分段）
+  const GAL_PAGE = () => (MOBILE() ? 6 : 10);
+  function galClip(root = app) {
+    root.querySelectorAll("[data-gclip]").forEach((box, i) => {
+      const kids = [...box.children];
+      const n = GAL_PAGE();
+      if (kids.length <= n + 2) return;
+      kids.slice(n).forEach((k) => k.classList.add("clip-hide"));
+      box.dataset.gclip = "g" + i;
+      box.insertAdjacentHTML("afterend", `<button class="btn ghost sm clip-more" data-gmore="g${i}">${t("顯示更多")}（+${kids.length - n}）</button>`);
+    });
+  }
+  function galMore(btn) {
+    const box = $(`[data-gclip="${btn.dataset.gmore}"]`);
+    if (!box) return;
+    const hidden = (box._items || [...box.children]).filter((e) => e.classList.contains("clip-hide"));
+    hidden.slice(0, GAL_PAGE()).forEach((e) => e.classList.remove("clip-hide"));
+    const left = hidden.length - GAL_PAGE();
+    if (left > 0) btn.textContent = `${t("顯示更多")}（+${left}）`; else btn.remove();
+    masonry();
+  }
   let masonryT = 0;
   addEventListener("resize", () => { clearTimeout(masonryT); masonryT = setTimeout(() => masonry(), 200); });
   pages.gallery = () => {
@@ -996,7 +1041,7 @@
         <button class="chip${galleryState.cat === "all" ? " active" : ""}" data-gcat="all">${t("全部")}</button>
         ${cats.map((k) => `<button class="chip${galleryState.cat === k ? " active" : ""}" data-gcat="${k}">${t(GCATS[k])}</button>`).join("")}
       </div>
-      <div class="gal-years"${groups.length > 1 ? ' data-clip="1"' : ""}>${groups.map((gr, gi) => `<section class="gal-sec">${gr.y ? `<h3 class="gal-year">${gr.y}</h3>` : ""}<div class="gal-grid" data-masonry${gi === 0 ? ' data-clip="8"' : ""}>${gr.items.map(galCard).join("")}</div></section>`).join("")}</div>
+      <div class="gal-years">${groups.map((gr) => `<section class="gal-sec">${gr.y ? `<h3 class="gal-year">${gr.y} <small class="note">${t("{n} 本", { n: gr.items.length })}</small></h3>` : ""}<div class="gal-grid" data-masonry data-gclip>${gr.items.map(galCard).join("")}</div></section>`).join("")}</div>
       <p class="note-box" style="margin-top:20px">${t("照片版權屬原著作權人（所屬公司、媒體等）。人工相簿經 kpopping 整理，新聞照片取自各媒體報導，本站僅以連結方式顯示並標註來源；若有疑慮將立即移除。")}</p>
     </section>`;
   };
@@ -1334,6 +1379,7 @@
     evRegistry = [];
     app.innerHTML = subTabs(route) + pages[route]();
     applyClip();
+    galClip();
     masonry();
     document.title = route === "home" ? `${D.meta.siteName} | ${t("YENA 非官方粉絲站")}` : `${t(TITLES[route])} | ${D.meta.siteName}`;
     const g = groupOf(route);
@@ -1416,6 +1462,7 @@
       if (!was) { audio = new Audio(ds.preview); audio.play().catch(() => toast(t("無法播放試聽"))); audio.onended = stopAudio; el.classList.add("on"); el.textContent = "❚❚"; }
       return;
     }
+    if (ds.gmore !== undefined) { galMore(el); return; }
     if (ds.clipMore !== undefined) { $$(`[data-clip-id="${ds.clipMore}"] .clip-hide`).forEach((k) => k.classList.remove("clip-hide")); el.remove(); masonry(); return; }
     if (ds.gcat) { galleryState.cat = ds.gcat; return render(true); }
     if (ds.ics) { const e = findEvent(ds.ics); if (e) downloadIcs([e], `yena-${e.date}.ics`); return; }
