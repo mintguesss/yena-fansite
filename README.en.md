@@ -4,7 +4,7 @@
 
 # YENA FANS
 
-**Unofficial fan site for YENA (최예나) · auto-updated hourly**
+**Unofficial fan site for YENA (최예나) · auto-updated daily**
 
 [繁體中文](README.md) ｜ **English** ｜ [한국어](README.ko.md)
 
@@ -111,7 +111,7 @@ Running a birthday café or support ad, or know a schedule the site is missing? 
 <details>
 <summary><b>How often is the data updated?</b></summary>
 <br>
-News, releases, videos, awards and photos are fetched automatically every hour. The footer shows the last update time.
+News, releases, videos, awards and photos are fetched automatically. The schedule is set to hourly, but GitHub's free scheduler often delays or skips runs, so in practice it updates about every 12 hours (roughly twice a day). The footer shows the last update time.
 </details>
 
 <details>
@@ -171,7 +171,7 @@ Plain HTML / CSS / JavaScript — no build step or dependencies.
 | Schedule detected from news | Dates + words like "perform" / "airs" / "pop-up" / "comeback" in collected news (incl. Korean day-only dates, last 30 days to next 5 months, controversy news excluded), tagged "📰 From news" (unconfirmed) | Auto |
 | Video / feed title translation | Same MyMemory API (hashtags stripped) | Auto |
 
-- Auto data lives in `data/auto.json`, refreshed every hour by `.github/workflows/update.yml` running `scripts/update.mjs`. Share-preview pages (`s/`) are generated at deploy time by `scripts/build-share.mjs`.
+- Auto data lives in `data/auto.json`, refreshed on a schedule by `.github/workflows/update.yml` (set to hourly; about every 12 hours in practice) running `scripts/update.mjs`. Share-preview pages (`s/`) are generated at deploy time by `scripts/build-share.mjs`.
 - **Update now**: GitHub → Actions → Auto update & deploy → Run workflow.
 - **Approve a submission**: add the `approved` label to the issue; remove it or close the issue to unpublish.
 - **Local preview**: `python -m http.server 5520`, then open <http://localhost:5520>. URL options: `?today=2026-09-29` (special-day preview), `?theme=dark`.

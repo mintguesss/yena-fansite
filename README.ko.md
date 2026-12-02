@@ -4,7 +4,7 @@
 
 # YENA FANS
 
-**최예나 비공식 팬사이트 · 매시간 자동 업데이트**
+**최예나 비공식 팬사이트 · 매일 자동 업데이트**
 
 [繁體中文](README.md) ｜ [English](README.en.md) ｜ **한국어**
 
@@ -111,7 +111,7 @@
 <details>
 <summary><b>얼마나 자주 업데이트되나요?</b></summary>
 <br>
-기사, 앨범, 영상, 수상, 사진을 매시간 자동으로 가져옵니다. 사이트 하단에 마지막 업데이트 시간이 표시돼요.
+기사, 앨범, 영상, 수상, 사진을 자동으로 가져옵니다. 매시간 실행하도록 설정돼 있지만 GitHub 무료 스케줄러가 자주 늦어지거나 건너뛰어서, 실제로는 약 12시간마다(하루 2번 정도) 업데이트돼요. 사이트 하단에 마지막 업데이트 시간이 표시돼요.
 </details>
 
 <details>
@@ -171,7 +171,7 @@ Android / PC: 사이트 하단의 "📲 홈 화면에 추가". iPhone: Safari로
 | 기사 기반 스케줄 감지 | 수집한 기사에서 "날짜 + 출연/방송/팝업/컴백" 등을 찾아 (「오는 21일」 포함, 최근 30일~5개월 후, 논란 기사 제외) "📰 기사 감지"(확인 전)로 표시 | 자동 |
 | 영상·SNS 제목 번역 | 같은 MyMemory API (해시태그 제외) | 자동 |
 
-- 자동 데이터는 `data/auto.json`에 저장되며, `.github/workflows/update.yml`이 매시간 `scripts/update.mjs`를 실행합니다. 공유 미리보기 페이지(`s/`)는 배포 때 `scripts/build-share.mjs`가 만듭니다.
+- 자동 데이터는 `data/auto.json`에 저장되며, `.github/workflows/update.yml`이 스케줄에 따라 `scripts/update.mjs`를 실행합니다(매시간 설정, 실제로는 평균 약 12시간마다). 공유 미리보기 페이지(`s/`)는 배포 때 `scripts/build-share.mjs`가 만듭니다.
 - **바로 업데이트**: GitHub → Actions → Auto update & deploy → Run workflow.
 - **제보 승인**: 이슈에 `approved` 라벨을 붙이면 게시, 라벨을 떼거나 이슈를 닫으면 내려갑니다.
 - **로컬 미리보기**: `python -m http.server 5520` 후 <http://localhost:5520>. URL 옵션: `?today=2026-09-29`(특별한 날 미리보기), `?theme=dark`.

@@ -778,7 +778,7 @@
   const newsListHtml = () => { const l = newsFilter(); return (l.slice(0, newsState.n).map(newsItem).join("") || `<div class="empty">${t("找不到符合的消息")}</div>`) + (l.length > newsState.n ? `<div style="text-align:center;margin-top:14px"><button class="btn ghost" data-news-more>${t("載入更多")}（${l.length - newsState.n}）</button></div>` : ""); };
   pages.news = () => `<section class="page container">
       <h1 class="page-title">📰 ${t("最新消息")}</h1>
-      <p class="page-sub">${t("每隔幾小時自動收集韓、英、中文新聞；點擊可看配圖、摘要與原文連結。")}${A.updatedAt ? ` ${t("最後更新")}：${ago(A.updatedAt)}` : ""}</p>
+      <p class="page-sub">${t("每天自動收集韓、英、中文新聞；點擊可看配圖、摘要與原文連結。")}${A.updatedAt ? ` ${t("最後更新")}：${ago(A.updatedAt)}` : ""}</p>
       <input class="input" type="search" placeholder="🔍 ${t("搜尋消息…")}" value="${esc(newsState.kw)}" data-newskw style="margin-bottom:14px">
       <div class="chips">
         ${[["all", "全部"], ["curated", "精選"], ["zh", "中文"], ["ko", "한국어"], ["en", "English"]].map(([k, v]) => `<button class="chip${newsState.lang === k ? " active" : ""}" data-nlang="${k}">${t(v)}</button>`).join("")}
