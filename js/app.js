@@ -237,7 +237,8 @@
     for (const p of A.x || []) {
       const k = p.date.slice(0, 7);
       if (!xm.has(k)) xm.set(k, []);
-      for (const im of p.images) xm.get(k).push({ u: im.u, th: im.th, cap: p.text || "YENA X", link: p.url, src: "@YENA_OFFICIAL", date: p.date.slice(0, 10) });
+      // 又扁又長的（寬/高 > 2）是投票教學截圖，不是照片
+      for (const im of p.images) if (!(im.w && im.h && im.w / im.h > 2)) xm.get(k).push({ u: im.u, th: im.th, cap: p.text || "YENA X", link: p.url, src: "@YENA_OFFICIAL", date: p.date.slice(0, 10) });
     }
     for (const [k, imgs] of xm) al.push({ id: "ax" + k, title: t("{m} 官方 X", { m: ym(+k.slice(0, 4), +k.slice(5)) }), date: imgs[0].date, cat: "sns", credit: t("YENA 官方 X"), url: "https://x.com/YENA_OFFICIAL", images: imgs, auto: true });
     // 官方 YouTube
