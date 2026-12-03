@@ -316,6 +316,17 @@ window.YENA_DATA = {
       images: ["2026/11/1795024544423-llvhpa-0.jpg", "2026/11/1795024544423-9hls9o-1.jpg", "2026/11/1795024544423-p34m7k-2.jpg", "2026/11/1795024544423-4h4w4g-3.jpg", "2026/11/1795024544423-mlk009-4.jpg", "2026/11/1795024544423-9ribt0-5.jpg", "2026/11/1795024544423-998jmp-6.jpg", "2026/11/1795024544423-48oglh-7.jpg"].map(kp),
     },
     {
+      title: "DAZED Korea 2026 年 12 月號 × HUNTER", date: "2026-11-16", cat: "pictorial", credit: "DAZED Korea / HUNTER（經媒體）", url: "https://www.topstarnews.net/news/articleView.html?idxno=16277523",
+      images: [
+        "https://images.khan.co.kr/article/2026/11/16/news-p.v1.20261116.0474076fdd1542378f28020126151616_P1.jpg",
+        "https://www.fashionn.com/files/board/2026/11/image/o_1k8dbhj9apkc5cab941j4k1248b.jpg",
+        "https://www.kdfnews.com/news/photo/202611/191482_245454_4915.jpg",
+        "https://www.kdfnews.com/news/photo/202611/191482_245455_4918.jpg",
+        "https://www.fashionn.com/files/board/2026/11/image/o_1k8dbfvd8103t1p8u14ikltdh1gb.jpg",
+        "https://www.apparelnews.co.kr/upfiles/manage/202611/c778d2186fb77a15633be63aa532c649.jpg",
+      ],
+    },
+    {
       title: "KGMA 2026 紅毯", date: "2026-11-08", cat: "award", credit: "媒體", url: kpPost("261108-yena-red-carpet-at-2026-korea-grand-music-awards-music-day"),
       images: ["2026/11/1794157140670-x2bbet-0.jpg"].map(kp),
     },

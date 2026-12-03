@@ -28,7 +28,7 @@ const YT_CHANNEL = "UCkrDEGNM3mqZXHk2MfnOjMw";
 const WIKI_PAGE = "Choi_Ye-na";
 const COMMONS_CAT = "Category:Choi_Ye-na";
 const NEWS_FEEDS = {
-  ko: { q: ["최예나", "최예나 출연", "최예나 라인업", "최예나 컴백", "최예나 방송", "최예나 팝업", "최예나 발탁", "최예나 연말", "최예나 가요대제전"], mkt: "ko-KR", match: /최예나|예나|YENA/i },
+  ko: { q: ["최예나", "최예나 출연", "최예나 라인업", "최예나 컴백", "최예나 방송", "최예나 팝업", "최예나 발탁", "최예나 연말", "최예나 가요대제전", "최예나 화보", "최예나 매거진", "최예나 광고"], mkt: "ko-KR", match: /최예나|예나|YENA/i },
   en: { q: ["Choi Yena", "YENA kpop", "Yena IZ*ONE"], mkt: "en-US", match: /yena|ye-na/i },
   zh: { q: ["崔叡娜", "YENA 崔叡娜", "韓星 YENA", "YENA 跨年", "YENA 台灣"], mkt: "zh-TW", match: /崔叡娜|叡娜|YENA/i },
 };
