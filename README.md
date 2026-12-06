@@ -111,7 +111,7 @@
 <details>
 <summary><b>資料多久更新一次？</b></summary>
 <br>
-自動抓取新聞、作品、影片、獎項與照片。排程設定每小時一次，但 GitHub 的免費排程常延後或跳過，實際大約每 12 小時更新一次（一天約 2 次）；網站頁尾會顯示最後更新時間。
+自動抓取新聞、作品、影片、獎項與照片。排程設定每小時一次，但 GitHub 的免費排程常延後或跳過，實際大約每 8 小時更新一次（一天約 3 次）；網站頁尾會顯示最後更新時間。
 </details>
 
 <details>
@@ -173,7 +173,7 @@ Android / 電腦：網站頁尾的「📲 加到主畫面」。iPhone：用 Safa
 | 新聞偵測行程 | 從收集到的新聞找「日期＋出演／播出／快閃店／發行」等字詞（含「오는 21일」這種只寫日的韓文，最近 30 天到未來 5 個月；爭議新聞排除），標示「📰 新聞偵測」（待確認） | 自動 |
 | 影片、動態標題翻譯 | 同上的 MyMemory（hashtag 先拿掉） | 自動 |
 
-自動資料存在 `data/auto.json`，由 `.github/workflows/update.yml` 排程執行 `scripts/update.mjs` 更新（設定每小時，實際平均約 12 小時一次）；部署時再用 `scripts/build-share.mjs` 產生分享預覽頁 `s/`（不進 git）。
+自動資料存在 `data/auto.json`，由 `.github/workflows/update.yml` 排程執行 `scripts/update.mjs` 更新（設定每小時，實際平均約 8 小時一次）；部署時再用 `scripts/build-share.mjs` 產生分享預覽頁 `s/`（不進 git）。
 
 ### 常用操作
 
