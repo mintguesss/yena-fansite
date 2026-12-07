@@ -292,6 +292,21 @@ window.YENA_DATA = {
      照片版權屬原著作權人，本站以連結方式顯示並標註來源                       */
   gallery: [
     {
+      title: "AAA 2026 紅毯・得獎・舞台（高雄）", date: "2026-12-05", cat: "award", credit: "StarNews / kpopping", url: "https://www.starnewskorea.com/music/2026/12/05/2026120516441881347",
+      images: [
+        ...["2026120516441881347", "2026120516454690893", "2026120615190053292", "2026120615194274403", "2026120615202549456", "2026120603223638861", "2026120603233155869", "2026120603242525741", "2026120609301444138", "2026120609324711327", "2026120609363574338"].map((id) => `https://image.starnewskorea.com/21/2026/12/${id}_1.jpg`),
+        kp("2026/12/1796480207616-7h30ab-0.jpg"),
+      ],
+    },
+    {
+      title: "12/3 金浦機場", date: "2026-12-03", cat: "stage", credit: "媒體", url: kpPost("261203-yena-at-gimpo-airport"),
+      images: ["0uyll4-0", "1zs01s-1", "7zwlvm-2"].map((k) => kp(`2026/12/1796287080405-${k}.jpg`)),
+    },
+    {
+      title: "12/3 Instagram 更新", date: "2026-12-03", cat: "sns", credit: "YENA Instagram", url: kpPost("261203-yena-instagram-update"),
+      images: ["bq3scj-0", "l4jryl-1", "dvhbmx-2", "s5u3ee-3", "oujdsj-4"].map((k) => kp(`2026/12/1796274977878-${k}.jpg`)),
+    },
+    {
       title: "12/1 Instagram 更新", date: "2026-12-01", cat: "sns", credit: "YENA Instagram", url: kpPost("261201-yena-instagram-update"),
       images: ["q0q3f3-0", "84tcnu-1", "tz0pi1-2", "gzrlco-3", "ghplm3-4", "lgjorq-5", "acmg7a-6", "7v3mso-7"].map((k) => kp(`2026/12/1796158564002-${k}.jpg`)),
     },

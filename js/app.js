@@ -115,7 +115,7 @@
   /* =========================================================
      資料合併（人工 data.js ＋ 自動 auto.json）
      ========================================================= */
-  const kpThumb = (u) => (/cdn\.kpopping\.com/.test(u) ? `https://kpopping.com/api/kpics-image?url=${encodeURIComponent(u)}&size=medium&v=3` : u);
+  const kpThumb = (u) => (/cdn\.kpopping\.com/.test(u) ? `https://kpopping.com/api/kpics-image?url=${encodeURIComponent(u)}&size=medium&v=3` : /image\.starnewskorea\.com\/21\//.test(u) ? u.replace("starnewskorea.com/21/", "starnewskorea.com/i/o-640/21/") : u);
   const ytThumb = (v, big) => (v.short ? `https://i.ytimg.com/vi/${v.id}/oar2.jpg` : `https://i.ytimg.com/vi/${v.id}/${big ? "maxresdefault" : "hqdefault"}.jpg`);
   const ytFb = (v) => `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
 
