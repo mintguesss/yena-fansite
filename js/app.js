@@ -649,8 +649,7 @@
         <div class="avatar"><img class="photo" src="${esc(pg.images[pi].u)}" alt="YENA" referrerpolicy="no-referrer" data-photo="${pg.id},${pi}" style="cursor:zoom-in"><span class="cap">YENA ♥ 최예나</span></div>
         <div class="card">
           <p style="margin-top:0">${esc(P_L("intro") || P.intro)}</p>
-          <table class="info-table">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join("")}
-            <tr><th>${t("應援色")}</th><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${P.color.hex};vertical-align:middle"></span> ${esc(P_L("colorName") || P.color.name)}${verifiedTag(P.color.verified)}</td></tr></table>
+          <table class="info-table">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join("")}</table>
         </div>
       </div>
 
