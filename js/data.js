@@ -292,6 +292,25 @@ window.YENA_DATA = {
      照片版權屬原著作權人，本站以連結方式顯示並標註來源                       */
   gallery: [
     {
+      title: "12/21 Instagram 更新", date: "2026-12-21", cat: "sns", credit: "YENA Instagram", url: kpPost("261221-yena-instagram-update"),
+      images: [
+        ...["8hsujd-0", "jkznss-1", "85ikzv-2", "aa1k3k-3", "ayhqae-4", "5hmfp6-5", "pq12z5-6"].map((k) => kp(`2026/12/1797840945113-${k}.jpg`)),
+      ],
+    },
+    {
+      title: "12/19 Instagram 更新（與權恩妃）", date: "2026-12-19", cat: "sns", credit: "YENA / 權恩妃 Instagram", url: kpPost("261219-yena-instagram-update-with-kwon-eunbi"),
+      images: [
+        ...["1wbyfq-0", "qnj70u-1", "il06jm-2", "08trcg-3", "h6xnwx-4", "k6d3qk-5", "wzjsp7-6", "x454p7-7", "0xk7go-8", "gkunr5-9", "1wkg4k-10", "js3ivu-11"].map((k) => kp(`2026/12/1797677271134-${k}.jpg`)),
+        ...["flblxz-0", "357fzm-1", "xjkngm-2", "zkx9d8-3"].map((k) => kp(`2026/12/1797677505836-${k}.jpg`)),
+      ],
+    },
+    {
+      title: "12/12 Instagram 更新（與 Minami）", date: "2026-12-12", cat: "sns", credit: "YENA Instagram", url: kpPost("261212-yena-instagram-update-with-minami"),
+      images: [
+        ...["m3efp8-0", "d04jbw-1", "d6wk3q-2", "xuw52u-3", "n9m9ks-4", "00l1pz-5"].map((k) => kp(`2026/12/1797119217639-${k}.jpg`)),
+      ],
+    },
+    {
       title: "AAA 2026 紅毯・得獎・舞台（高雄）", date: "2026-12-05", cat: "award", credit: "StarNews / kpopping", url: "https://www.starnewskorea.com/music/2026/12/05/2026120516441881347",
       images: [
         ...["2026120516441881347", "2026120516454690893", "2026120615190053292", "2026120615194274403", "2026120615202549456", "2026120603223638861", "2026120603233155869", "2026120603242525741", "2026120609301444138", "2026120609324711327", "2026120609363574338"].map((id) => `https://image.starnewskorea.com/21/2026/12/${id}_1.jpg`),
