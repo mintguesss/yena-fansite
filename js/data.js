@@ -305,6 +305,10 @@ window.YENA_DATA = {
       ],
     },
     {
+      title: "KBS 歌謠大祝祭", date: "2026-12-18", cat: "stage", credit: "KBS Kpop（官方影片畫面）", url: "https://www.youtube.com/watch?v=Ca-akWKzKng",
+      images: ["Ca-akWKzKng/maxres2", "Ca-akWKzKng/maxres1", "lK1VzGXu3vw/maxres2", "lK1VzGXu3vw/maxres1", "Ca-akWKzKng/maxres3", "lK1VzGXu3vw/maxres3", "C2zGIX00CZ8/maxres2", "C2zGIX00CZ8/maxres3", "v88xG_Bbi-E/maxres1", "v88xG_Bbi-E/maxres3"].map((k) => `https://i.ytimg.com/vi/${k}.jpg`),
+    },
+    {
       title: "12/12 Instagram 更新（與 Minami）", date: "2026-12-12", cat: "sns", credit: "YENA Instagram", url: kpPost("261212-yena-instagram-update-with-minami"),
       images: [
         ...["m3efp8-0", "d04jbw-1", "d6wk3q-2", "xuw52u-3", "n9m9ks-4", "00l1pz-5"].map((k) => kp(`2026/12/1797119217639-${k}.jpg`)),
@@ -424,7 +428,7 @@ window.YENA_DATA = {
 
   /* 首頁拍立得照片牆：[相簿, 第幾張（從 0 算）]
      相簿填 id（官方 X 是 "ax年-月"，如 "ax2026-12"）或相簿名稱的開頭 */
-  heroPhotos: [["ax2026-12", 0], ["12/21 Instagram 更新", 0], ["朝鮮大學校慶", 0]],
+  heroPhotos: [["ax2026-12", 0], ["KBS 歌謠大祝祭", 0], ["12/21 Instagram 更新", 0]],
   /* 簡介頁大頭照 */
   profilePhoto: [4, 1],
 
