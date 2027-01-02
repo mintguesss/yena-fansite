@@ -13,7 +13,7 @@ const kpPost = (slug) => "https://kpopping.com/kpics/" + slug;
 window.YENA_DATA = {
   meta: {
     siteName: "YENA FANS",
-    updated: "2026-11-23",
+    updated: "2027-01-02",
     disclaimer: "本站為粉絲自製之非官方網站，與 YENA 本人及所屬公司無任何關係。所有資訊以官方公告為準。",
     repo: "mintguesss/yena-fansite", // 粉絲投稿（GitHub Issues）用
     goatcounter: "yena-fansite", // 流量統計代號（後台 https://yena-fansite.goatcounter.com），留空就不統計
@@ -127,7 +127,8 @@ window.YENA_DATA = {
      time: 韓國時間（可留空 = 全天）                            */
   schedule: [
     { date: "2026-12-31", time: "", title: "臺北最HIGH新年城－2027 跨年晚會", category: "concert", place: "台北 臺北市民廣場（市府前）", note: "12/1 台北市觀傳局公布卡司：A-Lin、YENA、盧廣仲、5566、八三夭、麋先生、戴愛玲等。出場時間待公布；可在台北市政府 YouTube、台北旅遊網 Facebook 看直播。", link: "https://ent.ltn.com.tw/news/breakingnews/5659181" },
-    { date: "2027-01-15", time: "", title: "D AWARDS 2027 in PARIS（Day 1）", category: "award", place: "法國 巴黎 Plenitude Arena（前 La Défense Arena）", note: "10/7 公布的第 2 波陣容確定出演 1/15 第一天；YENA 同時入圍獎項。", link: "https://www.newdaily.co.kr/site/data/html/2026/10/07/2026100700247.html" },
+    { date: "2027-01-16", time: "17:30", title: "D AWARDS 2027", category: "award", place: "韓國 仁川南洞體育館", note: "12/8 主辦宣布由巴黎改到仁川，日期也從 1/15 改為 1/16；YENA 仍在出演名單。紅毯 16:00、頒獎典禮 17:30（皆為韓國時間），Channel A 轉播。", link: "https://www.mediapen.com/news/view/1143315" },
+    { date: "2027-01-09", time: "20:00", title: "第 41 屆金唱片大獎（Golden Disc Awards）Day 1", category: "award", place: "越南 河內 VEC 戶外特設舞台", note: "YENA 出演 1/9 第一天（典禮為 1/9–10 兩天）。韓國時間 20:00 開始＝台灣 19:00、河內 18:00。台灣由 CATCHPLAY+ 網路獨家直播。", link: "https://www.goldendisc.co.kr/en" },
     { date: "2026-12-05", time: "", title: "AAA 2026 Asia Artist Awards（12/5–6）", category: "award", place: "台灣 高雄國家體育場", note: "YENA 確定出演，實際出演日以主辦公告為準。門票已全數售完。", link: "https://asiaartistawards.com/" },
     { date: "2026-11-21", time: "", title: "MBC《놀면 뭐하니?》95 首爾歌謠祭：選曲與搭檔", category: "variety", place: "MBC", note: "搭檔確定為 주우재，舞台曲目為 투투〈일과 이분의 일〉；人氣之星獎投票至 11/25。本選舞台日期待公布。", link: "https://www.bing.com/news/search?q=%EC%B5%9C%EC%98%88%EB%82%98+%EB%86%80%EB%A9%B4+%EB%AD%90%ED%95%98%EB%8B%88" },
     { date: "2026-11-21", time: "", title: "2026 MAMA AWARDS Chapter 2", category: "award", place: "日本 大阪 京瓷巨蛋", note: "以〈Catch Catch〉獲頒 Best Dance Performance Female Solo。" },
