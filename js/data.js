@@ -19,7 +19,7 @@ window.YENA_DATA = {
     // 投稿頁的收件匣：Google 表單（作答者連結 /d/e/ 後面那串、唯一一題的 entry 編號）；form 設成 null 就改連 GitHub 表單
     form: { id: "1FAIpQLSdcCxN1oD6LmNbJ3CwnXc3XcfLOA3vKGzC3o3qPsaU8haGw0A", entry: "entry.303991511" },
     // 投稿照片的收件程式（scripts/photo-inbox.gs 部署後的 /exec 網址）；留空就只能貼連結
-    upload: "",
+    upload: "https://script.google.com/macros/s/AKfycbwtk1SfvJx5pxL2-fZpksaaNuRaYPNSP3GyUg8Gt1xQFNVQxTNMEhcEfc4GpcWGsYiC/exec",
     goatcounter: "yena-fansite", // 流量統計代號（後台 https://yena-fansite.goatcounter.com），留空就不統計
     siteUrl: "https://mintguesss.github.io/yena-fansite/", // 分享預覽頁用
   },
