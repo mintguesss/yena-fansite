@@ -890,13 +890,14 @@
   /* ---------- 投稿／回報（送進站長的 Google 表單，粉絲不用帳號） ---------- */
   // 填到一半換語言、換分頁或資料更新重畫時，內容都留在 rp 裡不會不見
   const rp = { type: "fix", v: {}, sent: false, busy: false };
-  const RP_TYPES = [["fix", "🔧", "回報錯誤"], ["schedule", "📅", "投稿行程"], ["fan-event", "💛", "投稿應援活動"], ["goods", "🛍️", "投稿周邊"], ["other", "💬", "建議／其他"]];
+  const RP_TYPES = [["fix", "🔧", "回報錯誤"], ["schedule", "📅", "投稿行程"], ["fan-event", "💛", "投稿應援活動"], ["goods", "🛍️", "投稿周邊"], ["photo", "📸", "投稿照片"], ["other", "💬", "建議／其他"]];
   // [欄位, 名稱, 類型, 必填, 提示, 選項]；欄位名稱和 .github/ISSUE_TEMPLATE 的 id 相同，信裡的刊登連結才帶得過去
   const RP_FIELDS = {
     fix: [["page", "哪一頁", "select", false, "", () => ["home", "schedule", "news", "music", "gallery", "goods", "profile", "records", "social", "events", "guide", "fans", "play"].map((r) => [r, TITLES[r]])], ["note", "哪裡有錯？正確的是什麼？", "area", true, "例：1/16 的地點應該是仁川，不是巴黎"], ["link", "參考連結（有的話）", "url", false, "https://"]],
     schedule: [["title", "活動名稱", "text", true, "例：第 41 屆金唱片大獎"], ["date", "日期", "date", true], ["time", "韓國時間（不知道可留空）", "time", false], ["category", "分類", "select", true, "", Object.entries(CATS).filter(([k]) => k !== "fan" && k !== "anniv").map(([k, c]) => [k, c.label])], ["place", "地點", "text", false], ["link", "官方公告或新聞連結", "url", true, "https://"], ["note", "補充說明", "area", false]],
     "fan-event": [["title", "活動名稱", "text", true, "例：YENA 生日咖啡廳 in 台北"], ["kind", "類型", "select", true, "", ["生日咖啡廳 Birthday café", "應援廣告 Support ad", "應援物發放 Freebies", "線上活動 Online", "其他 Other"].map((x) => [x, x])], ["date", "開始日期", "date", true], ["end", "結束日期", "date", false], ["place", "地點", "text", false], ["host", "主辦（粉絲站名稱或帳號）", "text", false], ["link", "活動公告連結", "url", false, "https://"], ["note", "補充說明", "area", false]],
     goods: [["name", "品名", "text", true], ["status", "狀態", "select", true, "", Object.entries(GOODS_STATUS).map(([k, s]) => [k, s.label])], ["date", "發售日期", "date", false], ["deadline", "預購截止", "date", false], ["stores", "購買連結（一行一個）", "area", true, "https://"], ["note", "補充說明", "area", false]],
+    photo: [["title", "什麼場合的照片", "text", true, "例：2026 台北跨年"], ["date", "拍攝日期", "date", false], ["links", "照片連結（一行一個）", "area", true, "https://"], ["credit", "照片來源（誰拍的、要怎麼標註）", "text", true, "例：自己拍的，標註 @帳號"], ["note", "補充說明", "area", false]],
     other: [["note", "想說的話", "area", true]],
   };
   const rpOpts = (o) => (typeof o === "function" ? o() : o); // TITLES 宣告在後面，用到時才取
@@ -909,11 +910,12 @@
   };
   pages.report = () => `<section class="page container">
       <h1 class="page-title">✍️ ${t("投稿回報")}</h1>
-      <p class="page-sub">${t("發現資料有錯，或有活動、周邊想分享？填一填就會寄給站長，不用註冊帳號。")}</p>
+      <p class="page-sub">${t("發現資料有錯，或有活動、周邊、照片想分享？填一填就會寄給站長，不用註冊帳號。")}</p>
       ${!D.meta.form ? `<div class="card empty"><a class="btn" href="https://github.com/${D.meta.repo}/issues/new/choose" target="_blank" rel="noopener">${t("投稿 / 回報錯誤")} ↗</a></div>`
       : rp.sent ? `<div class="card empty"><div style="font-size:3rem">🐥💌</div><h3>${t("收到了，謝謝你！")}</h3><p class="note">${t("站長確認後就會更新到網站上。")}</p><button class="btn" data-rp-again>${t("再寫一則")}</button></div>`
       : `<div class="chips" role="group" aria-label="${t("類型")}">${RP_TYPES.map(([k, e, l]) => `<button class="chip${k === rp.type ? " active" : ""}" aria-pressed="${k === rp.type}" data-rp-type="${k}">${e} ${t(l)}</button>`).join("")}</div>
       <form class="card rp-form" id="rpForm">
+        ${rp.type === "photo" ? `<p class="note wide">${t("照片先放到 Google 相簿、雲端硬碟，或貼 X／IG 貼文網址。雲端連結記得開「知道連結的人都能看」。請只投稿自己拍的，或附上原作者，不要投稿私人行程的照片。")}</p>` : ""}
         ${RP_FIELDS[rp.type].map(rpField).join("")}
         ${rpField(["contact", "聯絡方式（選填，想收到回覆再填）", "text", false, "Email、IG 或 Threads 帳號"])}
         <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
@@ -936,6 +938,7 @@
     // 只填空白不算有填
     const miss = RP_FIELDS[rp.type].find(([k, , , req]) => req && !(rp.v[k] || "").trim());
     if (miss) { const el = form.elements[miss[0]]; el.focus(); return toast(t("這欄還沒填：{f}", { f: t(miss[1]) })); }
+    if (rp.type === "photo" && !/https?:\/\/\S+\.\S+/.test(rp.v.links)) { form.elements.links.focus(); return toast(t("請貼上 https:// 開頭的照片連結")); }
     const lines = [`【${label}】${head.replace(/\s+/g, " ").slice(0, 40)}`, ""];
     for (const [k, l, type, , , opts] of RP_FIELDS[rp.type]) if (rp.v[k]) lines.push(`${l}：${type === "select" ? (rpOpts(opts).find((o) => o[0] === rp.v[k]) || [0, rp.v[k]])[1] : rp.v[k]}`);
     const c = (rp.v.contact || "").trim();
@@ -1126,6 +1129,7 @@
     return `<section class="page container">
       <h1 class="page-title">📸 ${t("YENA 相簿")}</h1>
       <p class="page-sub">${t("{a} 本相簿、{n} 張照片。新聞照片與官方影片會自動更新；點開可下載、分享單張照片連結。", { a: M.albums.length, n: total })}</p>
+      ${D.meta.form ? `<p style="margin:0 0 14px">${submitBtn("photo", t("投稿照片"))}</p>` : ""}
       <div class="chips">
         <button class="chip${galleryState.cat === "all" ? " active" : ""}" data-gcat="all">${t("全部")}</button>
         ${cats.map((k) => `<button class="chip${galleryState.cat === k ? " active" : ""}" data-gcat="${k}">${t(GCATS[k])}</button>`).join("")}
@@ -1504,6 +1508,7 @@
     $("#nav").classList.remove("open");
     if (!keepScroll && (changed || !d)) window.scrollTo({ top: 0, behavior: "instant" });
     startCountdowns();
+    if (route === "report") { const c = $("[data-rp-type].active"); if (c) c.parentElement.scrollLeft = c.offsetLeft - c.parentElement.offsetLeft - 40; } // 手機版把選中的類型捲到看得見
     if (route === "fans") updateFanDays();
     if (route === "play" && window.YENA_FUN) window.YENA_FUN.mount({ albums: M.albums });
     if (d && !$("#modal").classList.contains("open") && !$("#lb").classList.contains("open")) openDetail(d, false);
