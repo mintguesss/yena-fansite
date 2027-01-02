@@ -480,7 +480,7 @@
     </a>`;
   }
   const submitUrl = (tpl) => `https://github.com/${D.meta.repo}/issues/new?template=${tpl}.yml`;
-  const submitBtn = (tpl, label) => D.meta.formKey
+  const submitBtn = (tpl, label) => D.meta.form
     ? `<a class="btn yellow sm" href="#report" data-rp="${tpl}">✍️ ${label}</a>`
     : `<a class="btn yellow sm" href="${submitUrl(tpl)}" target="_blank" rel="noopener">✍️ ${label}</a>`;
   // 長篇內容（js/content.js）：目前語言沒有時退回中文
@@ -876,7 +876,7 @@
       <h1 class="page-title">💛 ${t("應援活動")}</h1>
       <p class="page-sub">${t("生日咖啡廳、應援廣告、應援物發放等粉絲活動。任何人都能投稿，審核通過後自動刊登並加入行程表。")}</p>
       <div class="card submit-cta">
-        <div style="flex:1 1 280px"><h3 style="margin:0 0 4px">${t("有應援活動想讓更多 지구미 知道？")}</h3><p class="note" style="margin:0">${D.meta.formKey ? t("直接在網站填表就好，不用註冊帳號，站長確認後刊登。") : t("透過 GitHub 表單投稿（需要 GitHub 帳號），站長審核後約數分鐘內就會出現在網站上。")}</p></div>
+        <div style="flex:1 1 280px"><h3 style="margin:0 0 4px">${t("有應援活動想讓更多 지구미 知道？")}</h3><p class="note" style="margin:0">${D.meta.form ? t("直接在網站填表就好，不用註冊帳號，站長確認後刊登。") : t("透過 GitHub 表單投稿（需要 GitHub 帳號），站長審核後約數分鐘內就會出現在網站上。")}</p></div>
         ${submitBtn("fan-event", t("投稿應援活動"))}
       </div>
       <h2 class="section-title">${t("即將舉行")}</h2>
@@ -887,7 +887,7 @@
     </section>`;
   };
 
-  /* ---------- 投稿／回報（Web3Forms 寄到站長信箱，粉絲不用帳號） ---------- */
+  /* ---------- 投稿／回報（送進站長的 Google 表單，粉絲不用帳號） ---------- */
   // 填到一半換語言、換分頁或資料更新重畫時，內容都留在 rp 裡不會不見
   const rp = { type: "fix", v: {}, sent: false, busy: false };
   const RP_TYPES = [["fix", "🔧", "回報錯誤"], ["schedule", "📅", "投稿行程"], ["fan-event", "💛", "投稿應援活動"], ["goods", "🛍️", "投稿周邊"], ["other", "💬", "建議／其他"]];
@@ -910,14 +910,14 @@
   pages.report = () => `<section class="page container">
       <h1 class="page-title">✍️ ${t("投稿回報")}</h1>
       <p class="page-sub">${t("發現資料有錯，或有活動、周邊想分享？填一填就會寄給站長，不用註冊帳號。")}</p>
-      ${!D.meta.formKey ? `<div class="card empty"><a class="btn" href="https://github.com/${D.meta.repo}/issues/new/choose" target="_blank" rel="noopener">${t("投稿 / 回報錯誤")} ↗</a></div>`
+      ${!D.meta.form ? `<div class="card empty"><a class="btn" href="https://github.com/${D.meta.repo}/issues/new/choose" target="_blank" rel="noopener">${t("投稿 / 回報錯誤")} ↗</a></div>`
       : rp.sent ? `<div class="card empty"><div style="font-size:3rem">🐥💌</div><h3>${t("收到了，謝謝你！")}</h3><p class="note">${t("站長確認後就會更新到網站上。")}</p><button class="btn" data-rp-again>${t("再寫一則")}</button></div>`
       : `<div class="chips" role="group" aria-label="${t("類型")}">${RP_TYPES.map(([k, e, l]) => `<button class="chip${k === rp.type ? " active" : ""}" aria-pressed="${k === rp.type}" data-rp-type="${k}">${e} ${t(l)}</button>`).join("")}</div>
       <form class="card rp-form" id="rpForm">
         ${RP_FIELDS[rp.type].map(rpField).join("")}
         ${rpField(["contact", "聯絡方式（選填，想收到回覆再填）", "text", false, "Email、IG 或 Threads 帳號"])}
         <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
-        <p class="note wide">${t("內容會透過 Web3Forms 寄到站長信箱，只用來更新網站和回覆你，聯絡方式不會公開。")}</p>
+        <p class="note wide">${t("內容會透過 Google 表單送給站長，只用來更新網站和回覆你，聯絡方式不會公開。")}</p>
         <div class="wide"><button class="btn" type="submit"${rp.busy ? " disabled" : ""}>💌 ${rp.busy ? t("送出中…") : t("送出")}</button></div>
       </form>`}
     </section>`;
@@ -936,23 +936,19 @@
     // 只填空白不算有填
     const miss = RP_FIELDS[rp.type].find(([k, , , req]) => req && !(rp.v[k] || "").trim());
     if (miss) { const el = form.elements[miss[0]]; el.focus(); return toast(t("這欄還沒填：{f}", { f: t(miss[1]) })); }
-    fd.append("access_key", D.meta.formKey);
-    fd.append("subject", `[YENA FANS] ${label}：${head.replace(/\s+/g, " ").slice(0, 40)}`);
-    fd.append("from_name", "YENA FANS 投稿");
-    if (form.elements.botcheck.checked) fd.append("botcheck", "on");
-    fd.append("類型", label);
-    for (const [k, l, type, , , opts] of RP_FIELDS[rp.type]) if (rp.v[k]) fd.append(l, type === "select" ? (rpOpts(opts).find((o) => o[0] === rp.v[k]) || [0, rp.v[k]])[1] : rp.v[k]);
+    const lines = [`【${label}】${head.replace(/\s+/g, " ").slice(0, 40)}`, ""];
+    for (const [k, l, type, , , opts] of RP_FIELDS[rp.type]) if (rp.v[k]) lines.push(`${l}：${type === "select" ? (rpOpts(opts).find((o) => o[0] === rp.v[k]) || [0, rp.v[k]])[1] : rp.v[k]}`);
     const c = (rp.v.contact || "").trim();
-    if (c) { fd.append("聯絡方式", c); if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) fd.append("replyto", c); }
+    if (c) lines.push(`聯絡方式：${c}`);
     const pub = rpPublishUrl();
-    if (pub) fd.append("確認後刊登", pub);
+    if (pub) lines.push("", "確認後刊登：" + pub);
+    fd.append(D.meta.form.entry, lines.join("\n"));
     rp.busy = true;
     const btn = form.querySelector("[type=submit]");
     btn.disabled = true; btn.textContent = "💌 " + t("送出中…");
     try {
-      const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { Accept: "application/json" }, body: fd, signal: AbortSignal.timeout(20000) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.success) throw new Error(j.message || r.status);
+      // Google 表單不回應跨網域結果（no-cors），只有連不上時才知道失敗；機器人勾了隱藏欄位就不送
+      if (!form.elements.botcheck.checked) await fetch(`https://docs.google.com/forms/d/e/${D.meta.form.id}/formResponse`, { method: "POST", mode: "no-cors", body: new URLSearchParams(fd), signal: AbortSignal.timeout(20000) });
       rp.sent = true; rp.v = {};
     } catch (e) {
       console.warn("report:", e);
@@ -1451,7 +1447,7 @@
      ========================================================= */
   // 導覽列：「簡介」頁內用按鈕切簡介／成績（不下拉）；「粉絲」有下拉選單（原本的網址照樣能用）
   const TITLES = { home: "首頁", profile: "簡介", records: "成績", music: "作品", schedule: "行程", news: "消息", social: "社群", gallery: "相簿", goods: "周邊", events: "應援活動", guide: "應援指南", fans: "粉絲專區", play: "小鴨遊樂場", report: "投稿回報" };
-  const NAV = [["profile", "簡介", ["profile", "records"], "tabs"], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans", "play", ...(D.meta.formKey ? ["report"] : [])]]];
+  const NAV = [["profile", "簡介", ["profile", "records"], "tabs"], ["music", "作品"], ["schedule", "行程"], ["news", "消息"], ["social", "社群"], ["gallery", "相簿"], ["goods", "周邊"], ["events", "粉絲", ["events", "guide", "fans", "play", ...(D.meta.form ? ["report"] : [])]]];
   const groupOf = (r) => NAV.find((n) => (n[2] || [n[0]]).includes(r));
   const IC = (n) => (window.YENA_IC ? window.YENA_IC(n) : "");
   const navLink = (r, label, cls = "") => `<a href="#${r}"${cls ? ` class="${cls}"` : ""}>${IC(r)}<span>${label}</span></a>`;
@@ -1651,7 +1647,7 @@
         <p style="margin:0 0 8px">${t("人工資料更新：{a}　·　自動資料更新：{b}", { a: fmtDate(D.meta.updated), b: A.updatedAt ? `${fmtDate(A.updatedAt)} (${ago(A.updatedAt)})` : "—" })}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn ghost sm" data-install hidden>📲 ${t("加到主畫面")}</button>
-          <a class="btn ghost sm" ${D.meta.formKey ? `href="#report" data-rp="fix"` : `href="https://github.com/${D.meta.repo}/issues/new/choose" target="_blank" rel="noopener"`}>✍️ ${t("投稿 / 回報錯誤")}</a>
+          <a class="btn ghost sm" ${D.meta.form ? `href="#report" data-rp="fix"` : `href="https://github.com/${D.meta.repo}/issues/new/choose" target="_blank" rel="noopener"`}>✍️ ${t("投稿 / 回報錯誤")}</a>
           <button class="btn ghost sm" data-duck-toggle aria-pressed="true">🐥 ${t("小鴨散步")}</button>
         </div>
       </div>

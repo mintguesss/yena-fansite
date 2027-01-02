@@ -16,7 +16,8 @@ window.YENA_DATA = {
     updated: "2027-01-02",
     disclaimer: "本站為粉絲自製之非官方網站，與 YENA 本人及所屬公司無任何關係。所有資訊以官方公告為準。",
     repo: "mintguesss/yena-fansite", // 粉絲投稿（GitHub Issues）用
-    formKey: "", // 投稿表單 Web3Forms 的 access key（官方說明可公開）；留空就改連 GitHub 表單
+    // 投稿頁的收件匣：Google 表單（作答者連結 /d/e/ 後面那串、唯一一題的 entry 編號）；form 設成 null 就改連 GitHub 表單
+    form: { id: "1FAIpQLSdcCxN1oD6LmNbJ3CwnXc3XcfLOA3vKGzC3o3qPsaU8haGw0A", entry: "entry.303991511" },
     goatcounter: "yena-fansite", // 流量統計代號（後台 https://yena-fansite.goatcounter.com），留空就不統計
     siteUrl: "https://mintguesss.github.io/yena-fansite/", // 分享預覽頁用
   },

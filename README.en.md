@@ -99,7 +99,7 @@ Fan event submissions, a fan guide, the YENA quiz and a fandom glossary.
 Running a birthday café or support ad, or know a schedule the site is missing? Submissions are welcome!
 
 1. On the site, open **Fans → Fan events**, **Schedule** or **Merch** and press **✍️ Submit**.
-2. Fill in the GitHub form (a free GitHub account is required) and include an official announcement or event link.
+2. Fill in the form right on the site (no account needed) and include an official announcement or event link.
 3. Once a maintainer approves it, **it goes live within minutes** — fan events are added to the schedule too.
 
 > Please don't include private contact details. Found a mistake? Use "Submit / report an error" in the site footer.
