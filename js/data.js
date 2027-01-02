@@ -161,6 +161,10 @@ window.YENA_DATA = {
   newsHide: [],
   newsNoImg: [
     "right-media.news/archives/248360", // 台北跨年：封面是 A-Lin
+    // 台北跨年：封面是蔣市長或他跟 YENA 的合成照
+    "20270102001423", "20270101001736", "20261231004803", "11512310003700W", "054E08233BABBF63E92538F64C0A74E0", "003800467", "212000708",
+    "g74815814", "083200131", // 跨年卡司：多人拼圖
+    "nextapple.com/tag/", // 標籤頁，圖是 App 廣告
   ],
 
   // 官方 X 相簿不收的圖（pbs.twimg.com/media/ 後面那串）；又扁又長的投票截圖會自動略過，這裡放漏網的
@@ -292,6 +296,66 @@ window.YENA_DATA = {
      照片版權屬原著作權人，本站以連結方式顯示並標註來源                       */
   gallery: [
     {
+      title: "1/1 SNS 更新", date: "2027-01-01", cat: "sns", credit: "YENA SNS", url: kpPost("270101-yena-sns-updates"),
+      images: [
+        ...["78hrin-0.png", "u5so4w-1.png", "hwig0t-2.jpg", "08rhca-3.png", "d9w4dg-4.png", "27329h-5.jpg", "nlpouc-6.jpg", "q5ujc9-7.png", "jsqpy5-8.jpg", "8344cb-9.png", "bypw64-10.jpg", "ihxpsz-11.jpg"].map((k) => kp(`2027/01/1798807380327-${k}`)),
+        ...["1gz12l-0.jpg", "cpnabf-1.jpg"].map((k) => kp(`2026/12/1798735598034-${k}`)),
+      ],
+    },
+    {
+      title: "台北跨年晚會 2027", date: "2026-12-31", cat: "stage", credit: "各家媒體", url: "https://www.wownews.tw/2027/01/yena.html",
+      // from：這本混了多家媒體，依網址對應每張照片的出處 [網址片段, 出處, 原文]
+      from: [
+        ["wownews.tw", "WOW!NEWS", "https://www.wownews.tw/2027/01/yena.html"],
+        ["nextapple.tw", "壹蘋新聞網（攝影中心）", "https://news.nextapple.com/entertainment/20270101/46F76B0B88C0F2663376F666BF9342FB"],
+        ["chinatimes.com", "中時新聞網（陳俊吉攝）", "https://www.chinatimes.com/realtimenews/20270101001736-260404"],
+        ["6f4948c8db2998", "NOWnews（朱永強攝）", "https://www.nownews.com/news/6905285"],
+        ["e02a4aac151f", "NOWnews", "https://www.nownews.com/news/6905253"],
+        ["taisounds.com", "太報", "https://www.taisounds.com/news/content/107/318456"],
+        ["ebc.net.tw", "台北市政府觀傳局／EBC", "https://ent.ebc.net.tw/buzz/505196"],
+        ["ltn.com.tw", "自由時報（潘少棠攝）", "https://ent.ltn.com.tw/news/breakingnews/5689410"],
+        ["ctwant.com", "CTWANT（侯世駿攝）", "https://www.ctwant.com/article/513864/"],
+        ["ettoday.net", "ETtoday（周宸亘攝）", "https://star.ettoday.net/news/3298053"],
+      ],
+      images: [
+        ...[9, 10, 17, 19, 16, 13, 1, 5, 18, 8, 7, 6, 11, 12, 14, 15, 2, 4, 3].map((n) => `https://img.wownews.tw/posts/cms_20270101_091103_80d1_${n}.webp`),
+        "https://static-cdn.nextapple.tw/prod/2027-01/46F76B0B88C0F2663376F666BF9342FB/e6f9b3b165ca36f3400994b8fa1442d6_1280.jpeg",
+        "https://images.chinatimes.com/newsphoto/2027-01-01/1600/20270101001837.jpg",
+        "https://media.nownews.com/nn_media/thumbnail/2026/12/1798730047515-fec610552c764855b1f8e02a4aac151f-1200x816.webp?unShow=false",
+        "https://media.nownews.com/nn_media/thumbnail/2026/12/1798730027347-80a0c9e919b542f6876f4948c8db2998-1200x801.webp?unShow=false",
+        "https://cdn.taisounds.com/newsimages/img/2026/1231/9ee678478c0d455ca03c5e1b1d167ad8.jpg",
+        "https://img-star.ebc.net.tw/ebcstar/news/2027/01/01/1798792449_18189.jpg",
+        "https://img.ltn.com.tw/Upload/ent/page/800/2026/12/31/phpunIsEl.jpg",
+        "https://static.ctwant.com/images/content/64/513864/cddc27ec921f1839e817a16d9d24d04a.jpeg",
+        "https://cdn2.ettoday.net/images/9081/d9081980.jpg",
+      ],
+    },
+    {
+      title: "12/29 小紅書更新", date: "2026-12-29", cat: "sns", credit: "YENA 小紅書", url: kpPost("261229-yena-rednote-update"),
+      images: [
+        ...["4t8imt-0.jpg", "bvbk2l-1.jpg", "e0t7ba-2.jpg", "njko1a-3.jpg", "ydt2z5-4.jpg", "1d08i6-5.jpg"].map((k) => kp(`2026/12/1798535814205-${k}`)),
+        ...["w7sj4c-6.jpg"].map((k) => kp(`2026/12/1798535814206-${k}`)),
+      ],
+    },
+    {
+      title: "12/28 Instagram 更新", date: "2026-12-28", cat: "sns", credit: "YENA Instagram", url: kpPost("261228-yena-instagram-update"),
+      images: [
+        ...["b7pr8h-0", "n078ox-1", "q2f6zg-2", "o4djva-3", "l0d8id-4", "jn9ed5-5", "w62bdc-6", "1lh4w4-7", "efcf8y-8", "b6bpbe-9"].map((k) => kp(`2026/12/1798465423747-${k}.png`)),
+      ],
+    },
+    {
+      title: "12/27 Instagram 更新", date: "2026-12-27", cat: "sns", credit: "YENA Instagram", url: kpPost("261227-yena-instagram-update"),
+      images: [
+        ...["zfy349-0", "yula25-1", "u5p2yt-2", "lfrz1i-3", "yyyhls-4", "v0fwhc-5", "p6490l-6", "bg67j7-7", "gk1mkn-8", "f8x2mk-9"].map((k) => kp(`2026/12/1798383605568-${k}.png`)),
+      ],
+    },
+    {
+      title: "12/23 Instagram 更新", date: "2026-12-23", cat: "sns", credit: "YENA Instagram", url: kpPost("261223-yena-instagram-update"),
+      images: [
+        ...["047inp-0", "ravab2-1"].map((k) => kp(`2026/12/1798049245266-${k}.jpg`)),
+      ],
+    },
+    {
       title: "12/21 Instagram 更新", date: "2026-12-21", cat: "sns", credit: "YENA Instagram", url: kpPost("261221-yena-instagram-update"),
       images: [
         ...["8hsujd-0", "jkznss-1", "85ikzv-2", "aa1k3k-3", "ayhqae-4", "5hmfp6-5", "pq12z5-6"].map((k) => kp(`2026/12/1797840945113-${k}.jpg`)),
@@ -336,6 +400,12 @@ window.YENA_DATA = {
     {
       title: "11/26 Instagram 更新", date: "2026-11-26", cat: "sns", credit: "YENA Instagram", url: kpPost("261126-yena-instagram-update"),
       images: ["x6w4g0-0", "14n21h-1", "0o66ph-2", "h1k8jx-3", "yc5lmq-4", "5mhnip-5", "j0eoon-6"].map((k) => kp(`2026/11/1795715448160-${k}.jpg`)),
+    },
+    {
+      title: "2027 年曆「Yena's Start Express」", date: "2026-11-09", cat: "pictorial", credit: "YENA x YECHUNPAL", url: kpPost("yena-x-yechunpal-2027-seasons-greetings-yenas-start-express-teaser-photos"),
+      images: [
+        ...["rq72ai-0", "wmoqrb-1", "i586kp-2", "62wx8t-3", "03wf8g-4", "biqqqi-5", "ig0wzl-6", "h5s05l-7", "5ovr8u-8", "hldrvc-9", "pni3vy-10", "6crrdp-11"].map((k) => kp(`2026/12/1798465759717-${k}.jpg`)),
+      ],
     },
     {
       title: "11/8 Instagram 更新", date: "2026-11-08", cat: "sns", credit: "YENA Instagram", url: kpPost("261108-yena-instagram-update"),
@@ -428,7 +498,7 @@ window.YENA_DATA = {
 
   /* 首頁拍立得照片牆：[相簿, 第幾張（從 0 算）]
      相簿填 id（官方 X 是 "ax年-月"，如 "ax2026-12"）或相簿名稱的開頭 */
-  heroPhotos: [["ax2026-12", 0], ["KBS 歌謠大祝祭", 0], ["12/21 Instagram 更新", 0]],
+  heroPhotos: [["ax2026-12", 0], ["台北跨年晚會", 0], ["1/1 SNS 更新", 1]],
   /* 簡介頁大頭照 */
   profilePhoto: [4, 1],
 

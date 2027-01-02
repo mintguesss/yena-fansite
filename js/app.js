@@ -204,7 +204,7 @@
   const mtTag = (n) => (n.tl ? `<span class="tag gray" title="${esc(n.title)}">🌐 ${t("機器翻譯")}</span>` : "");
 
   function buildAlbums() {
-    const al = D.gallery.map((g) => ({ ...g, id: "a" + hid(g.url || g.title), images: g.images.map((u) => ({ u, th: kpThumb(u), link: g.url, src: g.credit, cors: true })) }));
+    const al = D.gallery.map((g) => ({ ...g, id: "a" + hid(g.url || g.title), images: g.images.map((u) => { const f = (g.from || []).find(([k]) => u.includes(k)); return { u, th: kpThumb(u), link: f ? f[2] : g.url, src: f ? f[1] : g.credit, cors: true }; }) }));
     // 新聞照片：依月份成冊
     const months = new Map();
     const seen = new Set();
