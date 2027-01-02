@@ -13,6 +13,7 @@
     news: `<path d="M23 9h3.5v14.5a3 3 0 0 1-3 3" fill="${S}"/><path d="M5.5 6.5h17.5v17a3 3 0 0 0 3 3h-17a3.5 3.5 0 0 1-3.5-3.5z" fill="${W}"/><rect x="9" y="10.5" width="6.5" height="5.5" rx="1.5" fill="${B}"/><path d="M18.5 11h1.5M18.5 15h1.5M9 19.5h11M9 23h7.5"/>`,
     social: `<path d="M7 6.5h18a3.5 3.5 0 0 1 3.5 3.5v9.5a3.5 3.5 0 0 1-3.5 3.5H15l-5.5 4.5V23H7a3.5 3.5 0 0 1-3.5-3.5V10A3.5 3.5 0 0 1 7 6.5z" fill="${L}"/>${heart(16, 11, 1, W)}`,
     gallery: `<path d="M11 10.5l2-4h6l2 4" fill="${W}"/><rect x="3.5" y="10.5" width="25" height="16" rx="4.5" fill="${S}"/><circle cx="16" cy="18.5" r="5.2" fill="${W}"/><circle cx="16" cy="18.5" r="2.2" fill="${P}"/><circle cx="24" cy="14.3" r="1.2" fill="${Y}" stroke-width="1.4"/>`,
+    report: `<rect x="3.5" y="9" width="25" height="17.5" rx="4" fill="${W}"/><path d="M4.5 11.5 16 19.5l11.5-8" fill="${B}"/>${heart(16, 4.5, 1.1, P)}`,
     goods: `<path d="M12 11.5V9.5a4 4 0 0 1 8 0v2" fill="none"/><path d="M6.5 11.5h19l-1.6 15.5H8.1z" fill="${P}"/>${spark(16, 19, Y)}`,
     events: `<path d="M15 27.5S3.5 20.8 3.5 12.8a5.8 5.8 0 0 1 11.5-1.9 5.8 5.8 0 0 1 11.5 1.9c0 8-11.5 14.7-11.5 14.7z" fill="${P}"/><path d="M8 12a3 3 0 0 1 2.6-2.6" fill="none" stroke="${W}" stroke-width="1.8"/>${spark(26.5, 5.5, Y)}`,
     guide: `<path d="M4.5 13v6.5H9l11.5 6.3V6.7L9 13z" fill="${Y}"/><path d="M9 19.5l2.2 6.8h3.4L13 20.6" fill="${W}"/><path d="M24.5 12.2a5 5 0 0 1 0 7.6M27 9.5a9 9 0 0 1 0 13" fill="none"/>`,

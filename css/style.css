@@ -1116,3 +1116,12 @@ body[data-special="bday"] .hero-badge, body[data-special="solo"] .hero-badge, bo
   .gal-grid > .m-col { gap: 10px; }
   .gal-grid .gal-card .gal-thumb img { max-height: 240px; object-fit: cover; min-height: 100px; }
 }
+
+/* 投稿／回報表單 */
+.rp-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.rp-form .wide { grid-column: 1 / -1; margin: 0; }
+.rp-f label { display: block; font-weight: 700; margin-bottom: 6px; }
+.rp-f label i { color: var(--accent); font-style: normal; }
+.rp-f .input { border-radius: 16px; }
+.rp-f textarea.input { resize: vertical; display: block; }
+@media (max-width: 700px) { .rp-form { grid-template-columns: 1fr; } .rp-f .input { font-size: 16px; } }
