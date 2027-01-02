@@ -1379,10 +1379,33 @@
     const [r, qs] = location.hash.slice(1).split("?");
     return { route: pages[r] ? r : "home", d: new URLSearchParams(qs || "").get("d") };
   };
+  /* ---------- 流量統計（GoatCounter）：換分頁算一次；只在正式網址計算，本機預覽與 fork 不算 ---------- */
+  const gcOn = !!D.meta.goatcounter && location.hostname === D.meta.repo.split("/")[0] + ".github.io";
+  const gcQueue = [];
+  let gcFirst = true;
+  function trackPage(route) {
+    if (!gcOn) return;
+    const hit = { path: route === "home" ? "/" : "/" + route, title: TITLES[route] || "首頁", referrer: "" };
+    if (gcFirst) {
+      gcFirst = false;
+      hit.referrer = document.referrer;
+      // 從分享連結（s/…）進來的，真正的來源由轉址頁記在 sessionStorage
+      try { const r = sessionStorage.getItem("yena-ref"); if (r !== null) { hit.referrer = r; sessionStorage.removeItem("yena-ref"); } } catch (e) {}
+      window.goatcounter = { no_onload: true };
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://gc.zgo.at/count.js";
+      s.dataset.goatcounter = `https://${D.meta.goatcounter}.goatcounter.com/count`;
+      s.onload = () => gcQueue.splice(0).forEach((h) => window.goatcounter.count(h));
+      document.head.append(s);
+    }
+    if (window.goatcounter.count) window.goatcounter.count(hit); else gcQueue.push(hit);
+  }
   function render(keepScroll) {
     const { route, d } = parseHash();
     const changed = route !== curRoute;
     curRoute = route;
+    if (changed || gcFirst) trackPage(route);
     evRegistry = [];
     app.innerHTML = subTabs(route) + pages[route]();
     applyClip();
@@ -1549,6 +1572,7 @@
       <details class="foot-src">
         <summary><h5>${t("資料來源")}</h5></summary>
         <p style="margin:0 0 8px">${t("照片與新聞版權屬原著作權人，本站以連結方式引用並標註來源；小鴨插圖為原創。")}</p>
+        ${D.meta.goatcounter ? `<p style="margin:0 0 8px">${t("本站用 GoatCounter 匿名統計瀏覽次數，不使用 cookie。")}</p>` : ""}
         <ul>${[...D.sources, { name: "Bing News RSS", url: "https://www.bing.com/news" }, { name: "iTunes / Apple Music", url: "https://music.apple.com/kr/artist/1605086668" }, { name: "YouTube @YENA_OFFICIAL", url: "https://www.youtube.com/@YENA_OFFICIAL" }, { name: "Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/Category:Choi_Ye-na" }].filter((s, i, a) => a.findIndex((x) => x.name === s.name) === i).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a></li>`).join("")}</ul>
       </details>
     </div>`;

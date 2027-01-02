@@ -140,7 +140,7 @@ const page = (it) => {
 <meta name="robots" content="noindex">
 <link rel="canonical" href="${esc(SITE + "#" + it.route + "?d=" + it.d)}">
 <meta http-equiv="refresh" content="0; url=${esc(target)}">
-<script>location.replace(${JSON.stringify(target)})</script>
+<script>try{sessionStorage.setItem("yena-ref",document.referrer)}catch(e){}location.replace(${JSON.stringify(target)})</script>
 </head><body style="font-family:sans-serif;background:#fff4f9;color:#2d1020;text-align:center;padding:40px">
 <p>🐥 <a href="${esc(target)}">${esc(it.title)}</a></p>
 </body></html>
