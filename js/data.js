@@ -18,6 +18,8 @@ window.YENA_DATA = {
     repo: "mintguesss/yena-fansite", // 粉絲投稿（GitHub Issues）用
     // 投稿頁的收件匣：Google 表單（作答者連結 /d/e/ 後面那串、唯一一題的 entry 編號）；form 設成 null 就改連 GitHub 表單
     form: { id: "1FAIpQLSdcCxN1oD6LmNbJ3CwnXc3XcfLOA3vKGzC3o3qPsaU8haGw0A", entry: "entry.303991511" },
+    // 投稿照片的收件程式（scripts/photo-inbox.gs 部署後的 /exec 網址）；留空就只能貼連結
+    upload: "",
     goatcounter: "yena-fansite", // 流量統計代號（後台 https://yena-fansite.goatcounter.com），留空就不統計
     siteUrl: "https://mintguesss.github.io/yena-fansite/", // 分享預覽頁用
   },
@@ -142,7 +144,11 @@ window.YENA_DATA = {
     { date: "2026-11-07", time: "", title: "2026 Korea Grand Music Awards（KGMA）Day 1", category: "award", place: "韓國", note: "11/7–8 兩天，出席日依官方公告。" },
     { date: "2026-11-08", time: "", title: "2026 Korea Grand Music Awards（KGMA）Day 2", category: "award", place: "韓國" },
     { date: "2026-10-20", time: "", title: "公開 J-POP REMAKE 企劃〈사쿠란보〉預告", category: "etc", place: "線上" },
-    { date: "2026-10-18", time: "", title: "出演《성시경의 고막남친》", category: "variety", place: "YouTube" },
+    { date: "2026-10-16", time: "22:10", title: "出演《더 시즌즈－성시경의 고막남친》", category: "variety", place: "KBS 2TV" },
+    { date: "2026-10-04", time: "19:50", title: "出演《식스센스: B사이드》第 3 集", category: "variety", place: "tvN" },
+    { date: "2026-09-19", time: "", title: "出演《전지적 참견 시점》EP.416", category: "variety", place: "MBC" },
+    { date: "2026-08-03", time: "22:00", title: "SBS《내 남은 연애》首播（YENA 擔任 MC）", category: "variety", place: "SBS" },
+    { date: "2026-05-30", time: "", title: "出演《아는 형님》", category: "variety", place: "JTBC" },
     { date: "2026-10-02", time: "18:00", title: "數位單曲〈보기 드문 여자 (Dime Girl)〉發行", category: "release", place: "各大音源平台" },
     { date: "2026-10-14", time: "", title: "주디앤 × YENA FW26 睡衣聯名系列（예나코어）", category: "etc", place: "MUSINSA", note: "長袖睡衣 4 款。", link: "https://www.musinsa.com/content/1559034005140494944" },
     { date: "2026-09-28", time: "", title: "LENSSIS 新代言人公開＋聖水洞快閃店", category: "etc", place: "首爾 聖水洞", note: "彩色隱形眼鏡品牌 LENSSIS 新謬思；同時期也成為睡衣品牌 주디앤 模特兒。", link: "https://www.edaily.co.kr/News/Read?newsId=04286966645585040" },
@@ -182,7 +188,7 @@ window.YENA_DATA = {
     { date: "2026-11-17", title: "J-POP REMAKE〈사쿠란보〉今晚 6 點發行", summary: "翻唱大塚愛經典名曲，韓文歌詞由 이세란、임성현、누비 參與。", tags: ["發行"], source: "Sports Kyunghyang", url: "https://sports.khan.co.kr/en/article/202611170851007" },
     { date: "2026-11-15", title: "2026 MMA 獲頒 Best Solo Female", summary: "於高尺巨蛋出席紅毯並表演，穿著紅色愛心禮服亮相，奪下最佳女子 Solo 獎。", tags: ["獎項"], source: "TopStarNews", url: "https://global.topstarnews.net/en/articleView.html?idxno=16277152" },
     { date: "2026-10-27", title: "確定參與韓國版〈사쿠란보〉翻唱", summary: "成為 J-POP REMAKE 企劃的下一棒，接續 Roy Kim。", tags: ["預告"], source: "Sports Kyunghyang", url: "https://sports.khan.co.kr/en/article/202610271959007" },
-    { date: "2026-10-18", title: "出演《성시경의 고막남친》", summary: "在成始璄的 YouTube 節目中展現清新歌聲與好口才。", tags: ["綜藝"], source: "Sports Kyunghyang", url: "https://sports.khan.co.kr/en/article/202610181518007" },
+    { date: "2026-10-18", title: "出演《성시경의 고막남친》", summary: "在成始璄主持的 KBS 音樂節目中展現清新歌聲與好口才。", tags: ["綜藝"], source: "Sports Kyunghyang", url: "https://sports.khan.co.kr/en/article/202610181518007" },
     { date: "2026-10-02", title: "數位單曲〈보기 드문 여자〉發行", summary: "Feat. 나우아임영，YENA 首張數位單曲。", tags: ["發行"], source: "Sports Kyunghyang", url: "https://sports.khan.co.kr/en/article/202610021511007" },
     { date: "2026-09-21", title: "2026 TMA 拿下 Artist of the Year", summary: "在 The Fact Music Awards 獲得年度藝人大獎。", tags: ["獎項"], source: "Sports Kyunghyang", url: "https://sports.khan.co.kr/en/article/202609211043007" },
     { date: "2026-09-02", title: "獲 2026 Brand of the Year 女子 Solo 歌手部門", summary: "", tags: ["獎項"], source: "Sports Kyunghyang", url: "https://sports.khan.co.kr/en/article/202609021117017" },
@@ -202,14 +208,18 @@ window.YENA_DATA = {
   ],
 
   /* ---------------- 社群媒體 ----------------
-     verified: true = 已由新聞或官方連結確認；false = 待確認         */
+     全部取自官方 YouTube 頻道（@YENA_OFFICIAL）「說明」裡列出的帳號 */
   socials: [
-    { platform: "x", name: "X (Twitter)", handle: "@YENA_OFFICIAL", url: "https://x.com/YENA_OFFICIAL", desc: "官方公告、行程、自拍更新最快", verified: true },
-    { platform: "instagram", name: "Instagram", handle: "@yena.jigumina", url: "https://www.instagram.com/yena.jigumina/", desc: "本人日常、穿搭、Reels", verified: false },
-    { platform: "youtube", name: "YouTube", handle: "@YENA_OFFICIAL", url: "https://www.youtube.com/@YENA_OFFICIAL", desc: "MV、Vlog、幕後花絮（訂閱破百萬）", verified: true },
-    { platform: "tiktok", name: "TikTok", handle: "YENA", url: "https://www.tiktok.com/search?q=YENA%20%EC%B5%9C%EC%98%88%EB%82%98", desc: "舞蹈挑戰、短影音", verified: false },
-    { platform: "weibo", name: "微博", handle: "崔叡娜", url: "https://s.weibo.com/weibo?q=%E5%B4%94%E5%8F%A1%E5%A8%9C", desc: "中文圈公告", verified: false },
-    { platform: "bilibili", name: "Bilibili", handle: "崔叡娜 YENA", url: "https://search.bilibili.com/all?keyword=%E5%B4%94%E5%8F%A1%E5%A8%9C", desc: "〈Catch Catch〉MV 破 500 萬", verified: false },
+    { platform: "x", name: "X (Twitter)", handle: "@YENA_OFFICIAL", url: "https://x.com/YENA_OFFICIAL", desc: "官方公告、行程、自拍更新最快" },
+    { platform: "instagram", name: "Instagram（本人）", handle: "@yena.jigumina", url: "https://www.instagram.com/yena.jigumina/", desc: "本人日常、穿搭、Reels" },
+    { platform: "youtube", name: "YouTube", handle: "@YENA_OFFICIAL", url: "https://www.youtube.com/@YENA_OFFICIAL", desc: "MV、Vlog、幕後花絮（訂閱破百萬）" },
+    { platform: "instagram", name: "Instagram（官方）", handle: "@_yenacore", url: "https://www.instagram.com/_yenacore/", desc: "官方公告與活動照" },
+    { platform: "tiktok", name: "TikTok", handle: "@choiyena.official", url: "https://www.tiktok.com/@choiyena.official", desc: "舞蹈挑戰、短影音" },
+    { platform: "berriz", name: "Berriz", handle: "YENA", url: "https://berriz.in/yena", desc: "官方粉絲社群與公告" },
+    { platform: "facebook", name: "Facebook", handle: "yenaofficial", url: "https://www.facebook.com/yenaofficial", desc: "官方公告與活動照" },
+    { platform: "weibo", name: "微博", handle: "YENA", url: "https://weibo.com/u/7811048686", desc: "中文圈公告" },
+    { platform: "bilibili", name: "Bilibili", handle: "YENA", url: "https://space.bilibili.com/3493104095071072", desc: "〈Catch Catch〉MV 破 500 萬" },
+    { platform: "douyin", name: "抖音", handle: "YENA", url: "https://v.douyin.com/kST90_AQfWk", desc: "舞蹈挑戰、短影音" },
   ],
 
   /* 最新動態（手動整理；點擊會開啟原文） */
@@ -241,13 +251,15 @@ window.YENA_DATA = {
 
   /* ---------------- 綜藝 / 戲劇 ---------------- */
   appearances: [
-    { year: "2026", title: "《My Remaining Love》（暫名）", type: "綜藝", role: "固定班底" },
+    { year: "2026", title: "SBS《내 남은 연애》（My Remaining Love）", type: "綜藝", role: "MC" },
     { year: "2025", title: "《Villains Everywhere》", type: "戲劇", role: "具元熙（家庭情境劇）" },
-    { year: "2023", title: "《Girls Night Out》", type: "綜藝", role: "主持" },
+    { year: "2023", title: "ENA《혜미리예채파》（惠美李叡采帕 / HMLYCP）", type: "綜藝", role: "固定班底" },
+    { year: "2023", title: "Mnet《Girls Night Out》", type: "綜藝", role: "主持" },
     { year: "2023", title: "《M Countdown》", type: "音樂節目", role: "特別 MC" },
     { year: "2023", title: "《Webtoon Singer》", type: "綜藝", role: "評審團" },
     { year: "2022", title: "《Idol Radio Season 2》", type: "電台", role: "代班 DJ（6/23–7/30）" },
     { year: "2022", title: "《The Door: To Wonderland 2》", type: "綜藝", role: "固定" },
+    { year: "2022–2023", title: "KBS《이별도 리콜이 되나요?》（分手也能召回嗎）", type: "綜藝", role: "固定班底" },
     { year: "2022", title: "《Fantastic Family》", type: "綜藝", role: "評審團" },
     { year: "2021–2024", title: "TVING《女高推理班》第 1–3 季", type: "網路綜藝", role: "固定班底" },
     { year: "2021–2022", title: "《Idol Dictation Contest》", type: "綜藝", role: "固定" },
@@ -256,6 +268,21 @@ window.YENA_DATA = {
     { year: "2021", title: "《The World of My 17》Season 2", type: "網路劇", role: "吳娜莉（演員出道）" },
     { year: "2019", title: "《Prison Life of Fools》", type: "綜藝", role: "固定" },
     { year: "2018", title: "Mnet《PRODUCE 48》", type: "選秀", role: "練習生（最終第 4 名）" },
+  ],
+
+  /* 客串來賓（播出日期為韓國首播；新的放最上面） */
+  guestShows: [
+    { date: "2026-12-29", title: "《살롱드립》（Salon Drip）EP.170", channel: "TEO · YouTube", note: "與《女高推理班》的 재재 同台" },
+    { date: "2026-12-12", title: "《놀면 뭐하니?》（玩什麼好呢）95 首爾歌謠祭", channel: "MBC", note: "11/7 起連續多集；與 주우재 合作〈일과 이분의 일〉" },
+    { date: "2026-10-16", title: "《더 시즌즈－성시경의 고막남친》", channel: "KBS 2TV", note: "" },
+    { date: "2026-10-04", title: "《식스센스: B사이드》（第六感）第 3 集", channel: "tvN", note: "與 정준하 一起找出假店家" },
+    { date: "2026-09-19", title: "《전지적 참견 시점》（全知干預視角）EP.416", channel: "MBC", note: "公開〈Dime Girl〉與演唱會準備過程" },
+    { date: "2026-05-30", title: "《아는 형님》（認識的哥哥）", channel: "JTBC", note: "「正能量代表」特輯" },
+    { date: "2025-10-08", title: "《라디오스타》（Radio Star）中秋特輯", channel: "MBC", note: "" },
+    { date: "2023-08-10", title: "《ラヴィット!》", channel: "TBS（JP）", note: "" },
+    { date: "2023-02-09", title: "《한문철의 블랙박스 리뷰》", channel: "JTBC", note: "2/9、2/16 兩集" },
+    { date: "2021-12-18", title: "《아는 형님》（認識的哥哥）", channel: "JTBC", note: "" },
+    { date: "2021-06-27", title: "《복면가왕》（蒙面歌王）", channel: "MBC", note: "" },
   ],
 
   /* ---------------- 新手入坑推薦歌單 ---------------- */

@@ -107,9 +107,12 @@
     youtube: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.75 15.02V8.98L15.5 12z"/></svg>`,
     tiktok: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.4 6.4 0 1 0 5.4 6.3V8.6a8.3 8.3 0 0 0 4.9 1.6V6.8a4.9 4.9 0 0 1-4.9-4.8z"/></svg>`,
     weibo: `<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="900" fill="currentColor" font-family="sans-serif">微</text></svg>`,
+    douyin: `<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="900" fill="currentColor" font-family="sans-serif">抖</text></svg>`,
+    facebook: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.7 22v-8.2h2.8l.5-3.4h-3.3V8.3c0-1 .4-1.7 1.8-1.7H17V3.6c-.3 0-1.3-.1-2.4-.1-2.5 0-4.2 1.5-4.2 4.3v2.6H7.5v3.4h2.9V22z"/></svg>`,
+    berriz: `<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17.5" text-anchor="middle" font-size="15" font-weight="900" fill="currentColor" font-family="sans-serif">B</text></svg>`,
     bilibili: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="6" width="19" height="14" rx="3"/><path d="M7 2.5 9.5 6M17 2.5 14.5 6M8.5 12v2M15.5 12v2" stroke-linecap="round"/></svg>`,
   };
-  const SNS_BG = { x: "#111", instagram: "linear-gradient(45deg,#f9a825,#e91e63,#7b1fa2)", youtube: "#ff0033", tiktok: "#111", weibo: "#e6162d", bilibili: "#00a1d6" };
+  const SNS_BG = { x: "#111", instagram: "linear-gradient(45deg,#f9a825,#e91e63,#7b1fa2)", youtube: "#ff0033", tiktok: "#111", weibo: "#e6162d", bilibili: "#00a1d6", douyin: "#111", facebook: "#1877f2", berriz: "#7a4dff" };
   const snsIcon = (p) => `<span class="sns-icon" style="background:${SNS_BG[p] || "#999"}">${ICONS[p] || ""}</span>`;
 
   /* =========================================================
@@ -674,7 +677,13 @@
       <h2 class="section-title">${t("綜藝 / 戲劇 / 主持")}</h2>
       <div class="card table-wrap"><table class="tbl">
         <tr><th>${t("年份")}</th><th>${t("作品")}</th><th>${t("類型")}</th><th>${t("角色")}</th></tr>
-        ${D.appearances.map((a) => `<tr><td>${esc(a.year)}</td><td>${esc(a.title)}</td><td><span class="tag">${esc(t(a.type))}</span></td><td>${esc(a.role)}</td></tr>`).join("")}
+        ${D.appearances.map((a) => `<tr><td>${esc(a.year)}</td><td>${esc(a.title)}</td><td><span class="tag">${esc(t(a.type))}</span></td><td>${esc(t(a.role))}</td></tr>`).join("")}
+      </table></div>
+
+      <h2 class="section-title">${t("綜藝來賓")}</h2>
+      <div class="card table-wrap"><table class="tbl">
+        <tr><th>${t("日期")}</th><th>${t("節目")}</th><th>${t("頻道")}</th></tr>
+        ${D.guestShows.map((g) => `<tr><td>${fmtDate(g.date)}</td><td>${esc(g.title)}${g.note ? `<br><span class="note">${esc(t(g.note))}</span>` : ""}</td><td>${esc(g.channel)}</td></tr>`).join("")}
       </table></div>
     </section>`;
   };
@@ -889,7 +898,7 @@
 
   /* ---------- 投稿／回報（送進站長的 Google 表單，粉絲不用帳號） ---------- */
   // 填到一半換語言、換分頁或資料更新重畫時，內容都留在 rp 裡不會不見
-  const rp = { type: "fix", v: {}, sent: false, busy: false };
+  const rp = { type: "fix", v: {}, sent: false, busy: false, files: [] }; // files: [{ file, src, url }]，url 有值代表已傳好
   const RP_TYPES = [["fix", "🔧", "回報錯誤"], ["schedule", "📅", "投稿行程"], ["fan-event", "💛", "投稿應援活動"], ["goods", "🛍️", "投稿周邊"], ["photo", "📸", "投稿照片"], ["other", "💬", "建議／其他"]];
   // [欄位, 名稱, 類型, 必填, 提示, 選項]；欄位名稱和 .github/ISSUE_TEMPLATE 的 id 相同，信裡的刊登連結才帶得過去
   const RP_FIELDS = {
@@ -897,7 +906,7 @@
     schedule: [["title", "活動名稱", "text", true, "例：第 41 屆金唱片大獎"], ["date", "日期", "date", true], ["time", "韓國時間（不知道可留空）", "time", false], ["category", "分類", "select", true, "", Object.entries(CATS).filter(([k]) => k !== "fan" && k !== "anniv").map(([k, c]) => [k, c.label])], ["place", "地點", "text", false], ["link", "官方公告或新聞連結", "url", true, "https://"], ["note", "補充說明", "area", false]],
     "fan-event": [["title", "活動名稱", "text", true, "例：YENA 生日咖啡廳 in 台北"], ["kind", "類型", "select", true, "", ["生日咖啡廳 Birthday café", "應援廣告 Support ad", "應援物發放 Freebies", "線上活動 Online", "其他 Other"].map((x) => [x, x])], ["date", "開始日期", "date", true], ["end", "結束日期", "date", false], ["place", "地點", "text", false], ["host", "主辦（粉絲站名稱或帳號）", "text", false], ["link", "活動公告連結", "url", false, "https://"], ["note", "補充說明", "area", false]],
     goods: [["name", "品名", "text", true], ["status", "狀態", "select", true, "", Object.entries(GOODS_STATUS).map(([k, s]) => [k, s.label])], ["date", "發售日期", "date", false], ["deadline", "預購截止", "date", false], ["stores", "購買連結（一行一個）", "area", true, "https://"], ["note", "補充說明", "area", false]],
-    photo: [["title", "什麼場合的照片", "text", true, "例：2026 台北跨年"], ["date", "拍攝日期", "date", false], ["links", "照片連結（一行一個）", "area", true, "https://"], ["credit", "照片來源（誰拍的、要怎麼標註）", "text", true, "例：自己拍的，標註 @帳號"], ["note", "補充說明", "area", false]],
+    photo: [["title", "什麼場合的照片", "text", true, "例：2026 台北跨年"], ["date", "拍攝日期", "date", false], ["links", "照片連結（一行一個）", "area", false, "https://"], ["credit", "照片來源（誰拍的、要怎麼標註）", "text", true, "例：自己拍的，標註 @帳號"], ["note", "補充說明", "area", false]],
     other: [["note", "想說的話", "area", true]],
   };
   const rpOpts = (o) => (typeof o === "function" ? o() : o); // TITLES 宣告在後面，用到時才取
@@ -908,6 +917,37 @@
       : `<input class="input" type="${type}" ${at} maxlength="300" placeholder="${esc(t(ph || ""))}" value="${esc(v)}">`;
     return `<div class="rp-f${type === "area" ? " wide" : ""}"><label for="rp-${k}">${esc(t(label))}${req ? ` <i aria-hidden="true">*</i>` : ""}</label>${box}</div>`;
   };
+  const RP_MAX = 10;
+  const rpPhotos = () => `<p class="note wide">${D.meta.upload ? t("直接選照片就好（一次最多 {n} 張），也可以改貼 X／IG 貼文或雲端連結。請只投稿自己拍的，或附上原作者，不要投稿私人行程的照片。", { n: RP_MAX }) : t("照片先放到 Google 相簿、雲端硬碟，或貼 X／IG 貼文網址。雲端連結記得開「知道連結的人都能看」。請只投稿自己拍的，或附上原作者，不要投稿私人行程的照片。")}</p>
+        ${D.meta.upload ? `<div class="wide rp-pick"><label class="btn yellow sm" for="rpFile">📸 ${t("選照片")}</label><input type="file" id="rpFile" accept="image/*" multiple${rp.busy ? " disabled" : ""}>
+          ${rp.files.length ? `<div class="rp-thumbs">${rp.files.map((f, i) => `<div class="${f.url ? "ok" : ""}"><img src="${f.src}" alt="${esc(f.file.name)}"><button type="button" data-rp-del="${i}" aria-label="${esc(t("移除這張"))}"${rp.busy ? " disabled" : ""}>✕</button></div>`).join("")}</div>` : ""}</div>` : ""}`;
+  // 重新畫成 JPEG：縮到長邊 3000px，順便去掉照片裡的拍攝地點（GPS）等隱藏資訊
+  async function rpShrink(file) {
+    const im = new Image(), src = URL.createObjectURL(file);
+    try {
+      im.src = src; await im.decode();
+      const k = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      for (const q of [0.9, 0.8, 0.65]) { const d = c.toDataURL("image/jpeg", q).split(",")[1] || ""; if (d && d.length < 7.5e6) return d; }
+      throw new Error("size");
+    } finally { URL.revokeObjectURL(src); }
+  }
+  // 一張一張傳；重試時已傳好的不會再傳一次
+  async function rpUpload(btn) {
+    for (let i = 0; i < rp.files.length; i++) {
+      const f = rp.files[i];
+      if (f.url) continue;
+      btn.textContent = "📸 " + t("上傳照片 {i}／{n}…", { i: i + 1, n: rp.files.length });
+      const data = await rpShrink(f.file);
+      // text/plain 才不會觸發 Apps Script 不支援的預檢請求
+      const r = await fetch(D.meta.upload, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ title: rp.v.title, data }), signal: AbortSignal.timeout(90000) });
+      const j = await r.json();
+      if (!j.ok) { const e = new Error(j.error || "upload"); e.full = j.error === "full"; throw e; }
+      f.url = j.url;
+    }
+  }
+  const rpClearFiles = () => { rp.files.forEach((f) => URL.revokeObjectURL(f.src)); rp.files = []; };
   pages.report = () => `<section class="page container">
       <h1 class="page-title">✍️ ${t("投稿回報")}</h1>
       <p class="page-sub">${t("發現資料有錯，或有活動、周邊、照片想分享？填一填就會寄給站長，不用註冊帳號。")}</p>
@@ -915,7 +955,7 @@
       : rp.sent ? `<div class="card empty"><div style="font-size:3rem">🐥💌</div><h3>${t("收到了，謝謝你！")}</h3><p class="note">${t("站長確認後就會更新到網站上。")}</p><button class="btn" data-rp-again>${t("再寫一則")}</button></div>`
       : `<div class="chips" role="group" aria-label="${t("類型")}">${RP_TYPES.map(([k, e, l]) => `<button class="chip${k === rp.type ? " active" : ""}" aria-pressed="${k === rp.type}" data-rp-type="${k}">${e} ${t(l)}</button>`).join("")}</div>
       <form class="card rp-form" id="rpForm">
-        ${rp.type === "photo" ? `<p class="note wide">${t("照片先放到 Google 相簿、雲端硬碟，或貼 X／IG 貼文網址。雲端連結記得開「知道連結的人都能看」。請只投稿自己拍的，或附上原作者，不要投稿私人行程的照片。")}</p>` : ""}
+        ${rp.type === "photo" ? rpPhotos() : ""}
         ${RP_FIELDS[rp.type].map(rpField).join("")}
         ${rpField(["contact", "聯絡方式（選填，想收到回覆再填）", "text", false, "Email、IG 或 Threads 帳號"])}
         <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
@@ -938,24 +978,32 @@
     // 只填空白不算有填
     const miss = RP_FIELDS[rp.type].find(([k, , , req]) => req && !(rp.v[k] || "").trim());
     if (miss) { const el = form.elements[miss[0]]; el.focus(); return toast(t("這欄還沒填：{f}", { f: t(miss[1]) })); }
-    if (rp.type === "photo" && !/https?:\/\/\S+\.\S+/.test(rp.v.links)) { form.elements.links.focus(); return toast(t("請貼上 https:// 開頭的照片連結")); }
+    const links = (rp.v.links || "").trim(), photos = rp.type === "photo" ? rp.files : [];
+    if (rp.type === "photo" && ((links && !/https?:\/\/\S+\.\S+/.test(links)) || (!links && !photos.length))) { form.elements.links.focus(); return toast(t(links || !D.meta.upload ? "請貼上 https:// 開頭的照片連結" : "請選照片，或貼上照片連結")); }
     const lines = [`【${label}】${head.replace(/\s+/g, " ").slice(0, 40)}`, ""];
     for (const [k, l, type, , , opts] of RP_FIELDS[rp.type]) if (rp.v[k]) lines.push(`${l}：${type === "select" ? (rpOpts(opts).find((o) => o[0] === rp.v[k]) || [0, rp.v[k]])[1] : rp.v[k]}`);
     const c = (rp.v.contact || "").trim();
     if (c) lines.push(`聯絡方式：${c}`);
     const pub = rpPublishUrl();
     if (pub) lines.push("", "確認後刊登：" + pub);
-    fd.append(D.meta.form.entry, lines.join("\n"));
     rp.busy = true;
     const btn = form.querySelector("[type=submit]");
     btn.disabled = true; btn.textContent = "💌 " + t("送出中…");
     try {
+      const bot = form.elements.botcheck.checked;
+      if (photos.length && !bot) {
+        $$("[data-rp-type], [data-rp-del], #rpFile").forEach((x) => { x.disabled = true; });
+        await rpUpload(btn);
+        lines.push("", "上傳的照片：", ...photos.map((f) => f.url));
+        btn.textContent = "💌 " + t("送出中…");
+      }
+      fd.append(D.meta.form.entry, lines.join("\n"));
       // Google 表單不回應跨網域結果（no-cors），只有連不上時才知道失敗；機器人勾了隱藏欄位就不送
-      if (!form.elements.botcheck.checked) await fetch(`https://docs.google.com/forms/d/e/${D.meta.form.id}/formResponse`, { method: "POST", mode: "no-cors", body: new URLSearchParams(fd), signal: AbortSignal.timeout(20000) });
-      rp.sent = true; rp.v = {};
+      if (!bot) await fetch(`https://docs.google.com/forms/d/e/${D.meta.form.id}/formResponse`, { method: "POST", mode: "no-cors", body: new URLSearchParams(fd), signal: AbortSignal.timeout(20000) });
+      rp.sent = true; rp.v = {}; if (photos.length) rpClearFiles();
     } catch (e) {
       console.warn("report:", e);
-      toast(t("沒有送出成功，內容還在，請稍後再試一次"), 4000);
+      toast(t(e.full ? "今天的照片收滿了，請改貼連結或明天再試" : "沒有送出成功，內容還在，請稍後再試一次"), 4000);
     }
     rp.busy = false;
     if (curRoute === "report") { render(!rp.sent); if (rp.sent) $("#app").scrollIntoView(); }
@@ -965,9 +1013,24 @@
     if (go) { rp.type = go.dataset.rp; rp.sent = false; if (curRoute !== "report") rp.v.page = curRoute; if (curRoute === "report") render(); }
     const ty = ev.target.closest("[data-rp-type]");
     if (ty) { rp.type = ty.dataset.rpType; render(true); }
+    const del = ev.target.closest("[data-rp-del]");
+    if (del && !rp.busy) { const [f] = rp.files.splice(+del.dataset.rpDel, 1); URL.revokeObjectURL(f.src); render(true); }
     if (ev.target.closest("[data-rp-again]")) { rp.sent = false; render(true); }
   });
-  document.addEventListener("input", (ev) => { if (ev.target.closest("#rpForm") && ev.target.name !== "botcheck") rp.v[ev.target.name] = ev.target.value; });
+  document.addEventListener("input", (ev) => { if (ev.target.closest("#rpForm") && ev.target.name && ev.target.name !== "botcheck") rp.v[ev.target.name] = ev.target.value; });
+  document.addEventListener("change", async (ev) => {
+    if (ev.target.id !== "rpFile") return;
+    const picked = [...ev.target.files], room = RP_MAX - rp.files.length;
+    if (picked.length > room) toast(t("一次最多 {n} 張", { n: RP_MAX }));
+    let bad = 0;
+    for (const file of picked.slice(0, room)) {
+      const src = URL.createObjectURL(file), im = new Image();
+      im.src = src;
+      try { await im.decode(); rp.files.push({ file, src, url: "" }); } catch (e) { URL.revokeObjectURL(src); bad++; }
+    }
+    if (bad) toast(t("有 {n} 張打不開，請換成 JPG 或 PNG", { n: bad }), 4000);
+    if (curRoute === "report") render(true);
+  });
   document.addEventListener("submit", (ev) => { if (ev.target.id === "rpForm") { ev.preventDefault(); rpSend(ev.target); } });
 
   /* ---------- 社群 ---------- */
@@ -980,7 +1043,7 @@
       <h1 class="page-title">💬 ${t("官方社群")}</h1>
       <p class="page-sub">${t("YENA 的官方帳號一覽；YouTube 動態會自動更新。")}</p>
       <div class="grid grid-3">${D.socials.map(snsCard).join("")}</div>
-      <p class="note-box" style="margin-top:16px">${t("標示「待確認」的帳號尚未經官方來源核對，連結會先帶你到該平台的搜尋結果，請認明官方認證標章 ✔️ 以免追到假帳號。")}</p>
+      <p class="note-box" style="margin-top:16px">${t("以上帳號都取自 YENA 官方 YouTube 頻道列出的連結，請認明這些帳號，以免追到假帳號。")}</p>
       <h2 class="section-title">${t("最新動態")}</h2>
       <div class="card" data-clip="6">${feed.slice(0, 16).map((f) => `<${f.open ? "button" : "a"} class="feed-item clickable" ${f.open ? `data-open="${esc(f.open)}"` : `href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener"`}>
           ${snsIcon(f.platform)}

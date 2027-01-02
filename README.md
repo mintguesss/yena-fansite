@@ -206,7 +206,7 @@ Android / 電腦：網站頁尾的「📲 加到主畫面」。iPhone：用 Safa
 
 ### 備註
 
-- `verified: false` 的項目顯示「待確認」：X 與 YouTube（@YENA_OFFICIAL）已確認；Instagram、應援色只有粉絲站來源；TikTok、微博、Bilibili 連結導向平台搜尋頁。
+- 官方社群帳號全部取自 YENA 官方 YouTube 頻道列出的連結。
 - 自動新聞只顯示標題、媒體提供的摘要與配圖並連回原文，不轉載全文。
 - kpopping 有機器人驗證，不會自動抓取，只能手動加入。
 - 自動更新的 commit 使用 repo 擁有者的 noreply 信箱，Contributors 不會多出 bot 帳號。

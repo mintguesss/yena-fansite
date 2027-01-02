@@ -1125,3 +1125,10 @@ body[data-special="bday"] .hero-badge, body[data-special="solo"] .hero-badge, bo
 .rp-f .input { border-radius: 16px; }
 .rp-f textarea.input { resize: vertical; display: block; }
 @media (max-width: 700px) { .rp-form { grid-template-columns: 1fr; } .rp-f .input { font-size: 16px; } }
+.rp-pick input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rp-pick:focus-within label { outline: 3px solid var(--accent); outline-offset: 2px; }
+.rp-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; margin-top: 14px; }
+.rp-thumbs > div { position: relative; aspect-ratio: 1; }
+.rp-thumbs img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; border: 2px solid #2b1020; }
+.rp-thumbs .ok img { opacity: .55; }
+.rp-thumbs button { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #2b1020; background: #fff; color: #2b1020; font-weight: 900; line-height: 1; cursor: pointer; }
